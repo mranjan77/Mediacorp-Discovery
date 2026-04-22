@@ -1,0 +1,3555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="version" content="2.4.0">
+<meta name="last-updated" content="2026-04-18">
+<title>Mediacorp SIPOC Process Workflow - Lead Generation to Brief Intake (v2.4.0)</title>
+<!--
+  Version: 2.4.0
+  Last Updated: 2026-04-18
+  Changes:
+  - v2.4.0: Automation Opportunities now uses detail-grid/detail-label/detail-input classes (exact match with Process Information)
+  - v2.3.0: Improved Automation Opportunities layout - converted from table to grid matching Process Information style
+  - v2.2.0: Removed modal tabs, merged into single scrollable view
+  - v2.1.0: Fixed JavaScript syntax errors, balanced braces, proper function closures
+-->
+
+<style>
+  :root {
+    --mediacorp-red: #E31E24;
+    --mediacorp-orange: #FF6B35;
+    --mediacorp-dark: #1a1a1a;
+    --mediacorp-gray: #6c757d;
+    --mediacorp-light: #f8f9fa;
+    --mediacorp-red-light: #ff4d52;
+    --mediacorp-red-dark: #b81519;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, var(--mediacorp-dark) 0%, var(--mediacorp-red-dark) 100%);
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-logo {
+    position: absolute;
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .header-logo.left {
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-logo.right {
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-content {
+    text-align: center;
+    flex: 1;
+  }
+
+  h1 {
+    font-size: 2.2em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .subtitle {
+    font-size: 1em;
+    opacity: 0.9;
+  }
+
+  .tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 3px solid var(--mediacorp-red);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 15px 30px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .tab:last-child {
+    border-right: none;
+  }
+
+  .tab:hover {
+    background: #dee2e6;
+  }
+
+  .tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 3px solid var(--mediacorp-red);
+    margin-bottom: -3px;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .controls {
+    background: #f8f9fa;
+    padding: 15px 30px;
+    border-bottom: 2px solid #e9ecef;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .controls button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background: var(--mediacorp-red);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+
+  .controls button:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px 30px;
+    background: #f8f9fa;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .stat-value {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+  }
+
+  .stat-label {
+    color: #6c757d;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+
+  /* SIPOC Table Styles */
+  .workflow-container {
+    padding: 30px;
+    overflow-x: auto;
+  }
+
+  .sipoc-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .sipoc-table th {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sipoc-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: top;
+    font-size: 13px;
+  }
+
+  .sipoc-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sipoc-table tr:hover {
+    background: #f8f9fa;
+  }
+
+  .process-step {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .process-step:hover {
+    color: var(--mediacorp-red-dark);
+    text-decoration: underline;
+  }
+
+  .sub-step {
+    color: #6c757d;
+    font-size: 12px;
+    margin-top: 5px;
+  }
+
+  .list-items {
+    color: #495057;
+    line-height: 1.6;
+  }
+
+  .list-items div {
+    margin: 3px 0;
+    padding-left: 15px;
+    position: relative;
+  }
+
+  .list-items div:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--mediacorp-red);
+    font-weight: bold;
+  }
+
+  /* BPMN Styles */
+  .bpmn-container {
+    padding: 30px;
+    overflow-x: auto;
+    background: white;
+  }
+
+  .bpmn-canvas {
+    position: relative;
+    min-height: 800px;
+    margin: 0 auto;
+  }
+
+  .lane {
+    display: flex;
+    border-bottom: 2px solid #e9ecef;
+    min-height: 120px;
+  }
+
+  .lane:last-child {
+    border-bottom: none;
+  }
+
+  .lane-header {
+    width: 150px;
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    border-right: 3px solid var(--mediacorp-red);
+  }
+
+  .lane-content {
+    flex: 1;
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    align-items: center;
+    overflow-x: auto;
+  }
+
+  .bpmn-step {
+    min-width: 180px;
+    background: white;
+    border: 2px solid var(--mediacorp-red);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(227, 30, 36, 0.2);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .bpmn-step:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(227, 30, 36, 0.3);
+    border-color: var(--mediacorp-orange);
+  }
+
+  .bpmn-step-id {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 5px;
+  }
+
+  .bpmn-step-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mediacorp-dark);
+  }
+
+  .bpmn-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--mediacorp-red);
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .event-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--mediacorp-red);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .event-end {
+    border-width: 4px;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    animation: fadeIn 0.3s;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-content {
+    background: white;
+    margin: 2% auto;
+    padding: 0;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 1000px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 15px 15px 0 0;
+    position: relative;
+  }
+
+  .modal-header h2 {
+    font-size: 1.5em;
+    margin-bottom: 5px;
+  }
+
+  .modal-header .sub-step {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+  }
+
+  .close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    line-height: 1;
+  }
+
+  .close:hover {
+    transform: scale(1.2);
+  /* Modal Tabs */
+  .modal-tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  .modal-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .modal-tab:last-child {
+    border-right: none;
+  }
+
+  .modal-tab:hover {
+    background: #dee2e6;
+  }
+
+  .modal-tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 2px solid var(--mediacorp-red);
+    margin-bottom: -2px;
+  }
+
+  .modal-tab-content {
+    display: none;
+  }
+
+  .modal-tab-content.active {
+    display: block;
+  }
+
+  /* Automation Opportunity Styles */
+  .automation-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #fff5f5;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .automation-checkbox {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: var(--mediacorp-red);
+  }
+
+  .automation-header label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    cursor: pointer;
+  }
+
+  .autonomy-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .autonomy-fully {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .autonomy-semi {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .automation-field {
+    margin-bottom: 20px;
+  }
+
+  .automation-field-label {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .automation-field-value {
+    background: #f9fafb;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border-left: 3px solid var(--mediacorp-red);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #374151;
+  }
+
+  /* Automation Grid Styles - Matching Process Information Layout */
+  .automation-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 15px;
+  }
+
+  .automation-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 8px;
+  }
+
+  .auto-field-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .auto-field-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .auto-field-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .auto-field-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  /* Edited Field Indicator */
+  .field-edited {
+    border-color: #10b981 !important;
+    background: #f0fdf4;
+  }
+
+  .field-edited-badge {
+    display: inline-block;
+    background: #10b981;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 8px;
+    text-transform: uppercase;
+  }
+
+  }
+
+  .modal-body {
+    padding: 30px;
+  }
+
+  .modal-section {
+    margin-bottom: 25px;
+  }
+
+  .modal-section h3 {
+    color: var(--mediacorp-red);
+    margin-bottom: 15px;
+    font-size: 1.1em;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 8px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+  }
+
+  .detail-value {
+    color: #6b7280;
+  }
+
+  .detail-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .detail-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .detail-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .detail-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: #fff5f5;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .metric-input {
+    width: 100%;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+    border: 2px solid transparent;
+    background: transparent;
+    padding: 5px;
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
+
+  .metric-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .metric-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+  }
+
+  .pain-points-section {
+    margin-top: 20px;
+  }
+
+  .pain-points-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .pain-points-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .pain-points-textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  .modal-footer {
+    padding: 20px 30px;
+    background: #f9fafb;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    background: var(--mediacorp-red);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .btn-secondary {
+    background: #e9ecef;
+    color: #495057;
+  }
+
+  .btn-secondary:hover {
+    background: #dee2e6;
+  }
+
+  .save-indicator {
+    display: none;
+    color: #10b981;
+    font-size: 14px;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .save-indicator.show {
+    display: flex;
+  }
+
+  @media print {
+    body {
+      background: white;
+      padding: 0;
+    }
+    .controls, .modal, .tabs {
+      display: none !important;
+    }
+    .container {
+      box-shadow: none;
+    }
+    .tab-content {
+      display: block !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="mediacorp.png" alt="Mediacorp Logo" class="header-logo left" onerror="this.style.display='none'">
+      <div class="header-content">
+        <h1>Mediacorp Process Workflow <span style="font-size: 0.5em; color: #6c757d; font-weight: normal;">v2.4.0</span></h1>
+        <p class="subtitle">CreativeBuyPt1 - Interactive SIPOC & BPMN Process Documentation</p>
+      </div>
+      <img src="IBM.png" alt="IBM Logo" class="header-logo right" onerror="this.style.display='none'">
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('bpmn')">🔄 BPMN Process Flow</button>
+      <button class="tab" onclick="switchTab('sipoc')">📊 SIPOC Table View</button>
+    </div>
+
+    <div class="controls">
+      <button onclick="exportData()">💾 Export Data</button>
+      <button onclick="window.print()">🖨️ Print</button>
+      <button onclick="resetAllData()">↺ Reset All Data</button>
+      <div class="save-indicator" id="saveIndicator">
+        <span>✓</span>
+        <span>Changes saved</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card" style="border-left: 4px solid var(--mediacorp-red);">
+        <div class="stat-label" style="margin-bottom: 10px; font-size: 16px; font-weight: 600; color: var(--mediacorp-red);">Process Description</div>
+        <div style="color: #374151; font-size: 14px; line-height: 1.6;">
+          This workflow documents the end-to-end lead generation to brief intake process, covering lead capture, prospecting, marketing campaigns, research intelligence, qualification, assignment, and brief management activities. The process ensures systematic handling of leads from initial contact through to project brief submission.
+        </div>
+      </div>
+    </div>
+
+    <!-- BPMN Tab Content -->
+    <div id="bpmnTab" class="tab-content active">
+      <div class="bpmn-container">
+        <div class="bpmn-canvas" id="bpmnCanvas">
+          <!-- Will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SIPOC Tab Content -->
+    <div id="sipocTab" class="tab-content">
+      <div class="workflow-container">
+        <table class="sipoc-table">
+          <thead>
+            <tr>
+              <th style="width: 15%;">Process Step</th>
+              <th style="width: 15%;">Supplier</th>
+              <th style="width: 15%;">Input</th>
+              <th style="width: 15%;">Systems Used</th>
+              <th style="width: 20%;">Output</th>
+              <th style="width: 20%;">Customer</th>
+            </tr>
+          </thead>
+          <tbody id="processTableBody">
+            <!-- Will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="processModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">Process Details</h2>
+        <div class="sub-step" id="modalSubStep"></div>
+      </div>
+      
+      <!-- Modal Content (Single View) -->
+      <div class="modal-body">
+          <div class="modal-section">
+            <h3>📋 Process Information (Editable)</h3>
+          <div class="detail-grid">
+            <div class="detail-label">Sub-Step:</div>
+            <input type="text" class="detail-input" id="modalSubStepInput"
+                   onchange="updateSIPOCField('sub_step')"
+                   placeholder="Enter sub-step description">
+            
+            <div class="detail-label">Supplier:</div>
+            <textarea class="detail-textarea" id="modalSupplierInput"
+                      onchange="updateSIPOCField('supplier')"
+                      placeholder="Enter suppliers (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Input:</div>
+            <textarea class="detail-textarea" id="modalInputInput"
+                      onchange="updateSIPOCField('input')"
+                      placeholder="Enter inputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Systems Used:</div>
+            <textarea class="detail-textarea" id="modalSystemsInput"
+                      onchange="updateSIPOCField('systems_used')"
+                      placeholder="Enter systems (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Output:</div>
+            <textarea class="detail-textarea" id="modalOutputInput"
+                      onchange="updateSIPOCField('output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Customer:</div>
+            <textarea class="detail-textarea" id="modalCustomerInput"
+                      onchange="updateSIPOCField('customer')"
+                      placeholder="Enter customers (use | to separate multiple)"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3>📊 Performance Metrics (Editable)</h3>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">AHT (mins)</div>
+              <input type="number" class="metric-input" id="modalAHT" 
+                     onchange="updateMetric('aht_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">E2E TAT (mins)</div>
+              <input type="number" class="metric-input" id="modalTAT" 
+                     onchange="updateMetric('e2e_tat_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Monthly Volume</div>
+              <input type="number" class="metric-input" id="modalVolume" 
+                     onchange="updateMetric('transaction_volume')" 
+                     placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>⚠️ Pain Points & Issues</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalPainPoints"
+                    onchange="updateField('pain_points')"
+                    placeholder="Enter any pain points, bottlenecks, or issues related to this process step...&#10;&#10;Examples:&#10;- Manual data entry causing delays&#10;- System integration issues&#10;- High error rate&#10;- Resource constraints"></textarea>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>💬 Additional Comments</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalAdditionalComments"
+                    onchange="updateField('additional_comments')"
+                    placeholder="Enter any additional comments, observations, or notes about this process step..."></textarea>
+        </div>
+
+        <!-- Automation Opportunities Section -->
+        <div class="modal-section">
+          <h3>🤖 Automation Opportunities</h3>
+          <div class="automation-header">
+            <input type="checkbox" class="automation-checkbox" id="automationSelected" onchange="updateAutomationSelection()">
+            <label for="automationSelected">Select this process for automation</label>
+            <span class="autonomy-badge" id="autonomyBadge"></span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-label">🎯 Autonomy Level:</div>
+            <input type="text" class="detail-input" id="autoAutonomyLevel"
+                   onchange="updateAutomationField('autonomy_level')"
+                   placeholder="e.g., Fully_Autonomous, Semi_Autonomous">
+            
+            <div class="detail-label">📥 Input Source:</div>
+            <textarea class="detail-textarea" id="autoInputSource"
+                      onchange="updateAutomationField('input_source')"
+                      placeholder="Enter input sources (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">⚙️ Agent Actions:</div>
+            <textarea class="detail-textarea" id="autoAgentActions"
+                      onchange="updateAutomationField('agent_actions')"
+                      placeholder="Enter agent actions (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">🤖 AI Capabilities:</div>
+            <textarea class="detail-textarea" id="autoAICapabilities"
+                      onchange="updateAutomationField('ai_capabilities')"
+                      placeholder="Enter AI capabilities (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">📤 Output:</div>
+            <textarea class="detail-textarea" id="autoOutput"
+                      onchange="updateAutomationField('automation_output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">👤 Human Touchpoint:</div>
+            <textarea class="detail-textarea" id="autoHumanTouchpoint"
+                      onchange="updateAutomationField('human_touchpoint')"
+                      placeholder="Enter when human intervention is needed"></textarea>
+            
+            <div class="detail-label">🔄 Handoff To:</div>
+            <input type="text" class="detail-input" id="autoHandoffTo"
+                   onchange="updateAutomationField('handoff_to')"
+                   placeholder="Enter next agent or system">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="saveAndClose()">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize data from Python
+    let processesData = [
+  {
+    "process_step": "1.1 Creative Brief Intake",
+    "process_lane": "",
+    "sub_step": "1.1 Creative Brief Intake",
+    "supplier": "Client/Agency",
+    "input": "Creative brief request via email/meeting/form",
+    "systems_used": "Brief Intake Agent + SAP Funnel API + Email Integration + NLP Engine + Web Forms",
+    "output": "Structured brief logged in system with completeness score",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "2",
+    "e2e_tat_mins": "2",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Email, Web Form, Teams, WhatsApp",
+    "agent_actions": "Monitors multiple channels; Extracts key information using NLP; Auto-classifies brief type; Validates completeness; Auto-logs in SAP Funnel with metadata",
+    "ai_capabilities": "NLP for information extraction; Multi-channel monitoring; Auto-classification; Completeness validation; 24/7 availability",
+    "automation_output": "Structured brief logged in system with completeness score",
+    "human_touchpoint": "Review flagged incomplete briefs",
+    "handoff_to": "Brief Intelligence Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.2 Brief Clarification",
+    "process_lane": "",
+    "sub_step": "1.2 Brief Clarification",
+    "supplier": "Brief Intake Agent",
+    "input": "Incomplete brief flagged by system",
+    "systems_used": "Brief Intelligence Agent + SAP Funnel + Email Automation + ChatGPT/LLM",
+    "output": "Complete validated brief or escalation for human review",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "5",
+    "e2e_tat_mins": "240",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "SAP Funnel + Brief Intake Agent",
+    "agent_actions": "Analyzes brief against checklist; Identifies missing information; Generates targeted questions; Auto-sends clarification request; Monitors responses; Follows up automatically",
+    "ai_capabilities": "NLP for gap analysis; Pattern learning from past briefs; Automated question generation; Email automation; Follow-up scheduling",
+    "automation_output": "Complete validated brief or escalation for human review",
+    "human_touchpoint": "Review and approve AI-generated questions for complex cases",
+    "handoff_to": "Brief Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.3 Brief Validation & Enrichment",
+    "process_lane": "",
+    "sub_step": "1.3 Brief Validation & Enrichment",
+    "supplier": "Brief Intelligence Agent",
+    "input": "Complete brief responses from client",
+    "systems_used": "Brief Orchestration Agent + SAP Funnel + Workflow Engine + Calendar Integration",
+    "output": "Enriched brief package with team assignments and kickoff scheduled",
+    "customer": "Omnichannel Strategy Team",
+    "aht_mins": "3",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "100",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "SAP Funnel + Client Responses",
+    "agent_actions": "Consolidates information; Cross-references brand guidelines; Flags conflicts; Enriches with client preferences; Auto-routes to teams; Creates kickoff meeting invite",
+    "ai_capabilities": "Intelligent routing based on brief type and team expertise; Brand guideline validation; Calendar integration; Real-time team availability check",
+    "automation_output": "Enriched brief package with team assignments and kickoff scheduled",
+    "human_touchpoint": "Final approval for high-value or complex briefs",
+    "handoff_to": "Client Intelligence Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.4 Client History Review",
+    "process_lane": "",
+    "sub_step": "1.4 Client History Review",
+    "supplier": "Brief Orchestration Agent",
+    "input": "Client ID + Brief type",
+    "systems_used": "Client Intelligence Agent + SAP Funnel + Unified CDP + DAM + Analytics Warehouse",
+    "output": "Comprehensive client intelligence report with past performance and creative preferences",
+    "customer": "Omnichannel Strategy Team",
+    "aht_mins": "3",
+    "e2e_tat_mins": "3",
+    "transaction_volume": "100",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Unified CDP + SAP Funnel + DAM",
+    "agent_actions": "Pulls complete client history; Retrieves past creative work; Analyzes campaign performance; Identifies creative preferences; Generates insight summary; Suggests relevant case studies",
+    "ai_capabilities": "360° client data aggregation; Performance pattern analysis; Preference identification; Automated insight generation; Instant historical data access",
+    "automation_output": "Comprehensive client intelligence report with past performance and creative preferences",
+    "human_touchpoint": "Review insights for strategic accounts",
+    "handoff_to": "Resource Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.5 Team Assignment & Kickoff",
+    "process_lane": "",
+    "sub_step": "1.5 Team Assignment & Kickoff",
+    "supplier": "Client Intelligence Agent",
+    "input": "Complete brief + team requirements",
+    "systems_used": "Resource Orchestration Agent + Resource Management System + Calendar API + SAP Funnel",
+    "output": "Optimized team assignments with scheduled kickoff and briefing materials distributed",
+    "customer": "All assigned teams",
+    "aht_mins": "2",
+    "e2e_tat_mins": "15",
+    "transaction_volume": "100",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Resource Management System + Brief Requirements",
+    "agent_actions": "Analyzes brief complexity; Checks team availability and workload; Matches expertise to requirements; Optimizes resource allocation; Auto-schedules kickoff; Sends briefing materials",
+    "ai_capabilities": "Real-time capacity management; Intelligent skill matching; Calendar optimization; Workload balancing; Automated scheduling",
+    "automation_output": "Optimized team assignments with scheduled kickoff and briefing materials distributed",
+    "human_touchpoint": "Override for strategic prioritization",
+    "handoff_to": "Brief Strategy Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.1 Brief Interpretation Workshop",
+    "process_lane": "",
+    "sub_step": "2.1 Brief Interpretation Workshop",
+    "supplier": "All assigned teams",
+    "input": "Complete brief with client intelligence",
+    "systems_used": "Brief Strategy Agent + Collaboration Platform + ChatGPT/LLM + Chaching + SAP Funnel",
+    "output": "AI-enhanced brief interpretation document with aligned objectives",
+    "customer": "Omnichannel Strategy Team",
+    "aht_mins": "45",
+    "e2e_tat_mins": "45",
+    "transaction_volume": "100",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "SAP Funnel + Client Intelligence Report",
+    "agent_actions": "Pre-analyzes brief; Generates interpretation framework; Identifies key objectives; Suggests strategic approaches; Facilitates virtual workshop; Documents decisions in real-time; Flags misalignments",
+    "ai_capabilities": "Pre-workshop analysis; Strategic approach recommendations based on similar campaigns; Real-time documentation; Guided facilitation; Misalignment detection",
+    "automation_output": "AI-enhanced brief interpretation document with aligned objectives",
+    "human_touchpoint": "Lead strategic discussion and make final decisions",
+    "handoff_to": "Audience Intelligence Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.2 Audience & Market Research",
+    "process_lane": "",
+    "sub_step": "2.2 Audience & Market Research",
+    "supplier": "Brief Strategy Agent",
+    "input": "Brief objectives + target audience parameters",
+    "systems_used": "Audience Intelligence Agent + RIPPLE + Hypeauditor + Brandwatch + Nielsen + Unified Data Warehouse",
+    "output": "Comprehensive audience insight report with visuals and targeting strategies",
+    "customer": "Omnichannel Strategy Team",
+    "aht_mins": "8",
+    "e2e_tat_mins": "30",
+    "transaction_volume": "80",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Multiple Audience Intelligence Systems + Data Warehouse",
+    "agent_actions": "Aggregates data from all systems; Analyzes demographics and behaviors; Identifies segments and personas; Pulls competitor strategies; Generates social listening insights; Creates visual profiles; Suggests targeting",
+    "ai_capabilities": "Multi-source data aggregation; Real-time data analysis; Competitive intelligence; Social listening; Visual profile generation; Instant insights",
+    "automation_output": "Comprehensive audience insight report with visuals and targeting strategies",
+    "human_touchpoint": "Review and validate insights for strategic campaigns",
+    "handoff_to": "Benchmark Intelligence Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.3 Performance Benchmarking",
+    "process_lane": "",
+    "sub_step": "2.3 Performance Benchmarking",
+    "supplier": "Audience Intelligence Agent",
+    "input": "Brief parameters (industry/objective/channel)",
+    "systems_used": "Benchmark Intelligence Agent + Analytics Warehouse + Chaching + ML Models",
+    "output": "Performance benchmark report with targets and confidence intervals",
+    "customer": "Omnichannel Strategy Team",
+    "aht_mins": "5",
+    "e2e_tat_mins": "15",
+    "transaction_volume": "60",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Analytics Warehouse + Campaign Database",
+    "agent_actions": "Searches for similar campaigns; Filters by multiple dimensions; Calculates benchmarks; Identifies success factors; Generates report with confidence intervals; Suggests performance targets",
+    "ai_capabilities": "Campaign similarity matching; Statistical benchmark calculation; Success factor identification; ML-powered predictions; Continuous learning from outcomes",
+    "automation_output": "Performance benchmark report with targets and confidence intervals",
+    "human_touchpoint": "Validate benchmarks for novel campaign types",
+    "handoff_to": "Creative Strategy Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.4 Creative Strategy Development",
+    "process_lane": "",
+    "sub_step": "2.4 Creative Strategy Development",
+    "supplier": "Benchmark Intelligence Agent",
+    "input": "Brief + Audience insights + Benchmarks",
+    "systems_used": "Creative Strategy Agent + ChatGPT/LLM + Chaching + Analytics Warehouse + Strategy Framework",
+    "output": "3-5 strategic options with rationale and success probability scoring",
+    "customer": "Omnichannel Strategy Team + Creative Labs",
+    "aht_mins": "90",
+    "e2e_tat_mins": "480",
+    "transaction_volume": "80",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "All previous agent outputs",
+    "agent_actions": "Analyzes all inputs; Identifies strategic territories; Suggests creative approaches based on past success; Generates multiple options; Scores against objectives; Creates strategy framework; Learns from outcomes",
+    "ai_capabilities": "Data-driven strategy generation; Multi-option development; Evidence-based recommendations; Success probability scoring; Continuous learning",
+    "automation_output": "3-5 strategic options with rationale and success probability scoring",
+    "human_touchpoint": "Refine AI recommendations; Apply creative judgment; Make strategic decisions",
+    "handoff_to": "Creative Concept Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.1 Concept Ideation",
+    "process_lane": "",
+    "sub_step": "3.1 Concept Ideation",
+    "supplier": "Creative Strategy Agent",
+    "input": "Creative strategy + brand guidelines",
+    "systems_used": "Creative Concept Agent + ChatGPT/LLM + Generative AI (Midjourney/DALL-E) + Freepik + Chaching",
+    "output": "15 AI-generated concepts with visuals across strategic territories",
+    "customer": "Creative Labs + Strategy Team",
+    "aht_mins": "30",
+    "e2e_tat_mins": "120",
+    "transaction_volume": "70",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Strategy Framework + Brand Guidelines + Past Campaign Database",
+    "agent_actions": "Analyzes strategy; Generates concept ideas; Creates visual/copy concepts; References successful campaigns; Adapts concepts to channels; Scores against brief criteria; Creates concept boards",
+    "ai_capabilities": "Generative AI for visual and copy creation; Multi-concept generation (10-15 ideas); Channel adaptation; Success database referencing; Visual concept board creation",
+    "automation_output": "15 AI-generated concepts with visuals across strategic territories",
+    "human_touchpoint": "Curate AI concepts; Add creative intuition; Refine top concepts",
+    "handoff_to": "Concept Optimization Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.2 Concept Refinement & Selection",
+    "process_lane": "",
+    "sub_step": "3.2 Concept Refinement & Selection",
+    "supplier": "Creative Concept Agent",
+    "input": "10-15 initial concepts",
+    "systems_used": "Concept Optimization Agent + ML Prediction Models + Brand Guidelines Database + Client History Analytics",
+    "output": "Top 3 refined concepts with performance predictions and client fit scores",
+    "customer": "Creative Labs + Omnichannel Sales",
+    "aht_mins": "30",
+    "e2e_tat_mins": "180",
+    "transaction_volume": "70",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Initial Concepts + Client History + Brand Guidelines",
+    "agent_actions": "Scores concepts against objectives; Predicts performance using ML; Analyzes brand alignment; Identifies client preferences; Suggests refinements; Creates comparison matrix; Recommends top concepts",
+    "ai_capabilities": "ML-based performance prediction; Brand guideline validation; Client preference matching; Objective scoring; Predictive analytics",
+    "automation_output": "Top 3 refined concepts with performance predictions and client fit scores",
+    "human_touchpoint": "Apply creative judgment; Select final concepts; Validate client alignment",
+    "handoff_to": "Digital Strategy Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.3 Digital/Social Integration",
+    "process_lane": "",
+    "sub_step": "3.3 Digital/Social Integration",
+    "supplier": "Concept Optimization Agent",
+    "input": "Refined creative concepts + digital brief",
+    "systems_used": "Digital Strategy Agent + Hypeauditor + Brandwatch + Social Platform APIs + Trend Analysis Tools",
+    "output": "Comprehensive digital strategy with platform-specific plans and performance estimates",
+    "customer": "Digital Solutioning Team",
+    "aht_mins": "15",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "50",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Social Platform APIs + Trend Data + Concept Outputs",
+    "agent_actions": "Analyzes real-time trends; Pulls platform best practices; Identifies relevant influencers; Suggests platform adaptations; Generates content calendar; Estimates reach and engagement; Creates activation plan",
+    "ai_capabilities": "Real-time trend monitoring; Platform-specific optimization; Influencer matching; Reach/engagement forecasting; Always-on platform insights",
+    "automation_output": "Comprehensive digital strategy with platform-specific plans and performance estimates",
+    "human_touchpoint": "Review for brand alignment and platform appropriateness",
+    "handoff_to": "IP Opportunity Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.4 Content/IP Integration",
+    "process_lane": "",
+    "sub_step": "3.4 Content/IP Integration",
+    "supplier": "Digital Strategy Agent",
+    "input": "Creative concepts + content requirements",
+    "systems_used": "IP Opportunity Agent + IP Inventory System + Audience Analytics + Chaching",
+    "output": "IP integration opportunities with business case and value calculation",
+    "customer": "Integrated Content & Solutions Team",
+    "aht_mins": "10",
+    "e2e_tat_mins": "30",
+    "transaction_volume": "40",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "IP Inventory Database + Audience Data + Concepts",
+    "agent_actions": "Maintains real-time IP inventory; Matches concepts to IP by audience overlap and brand fit; Suggests integration approaches; Calculates IP value and pricing; Generates integration proposal",
+    "ai_capabilities": "Intelligent IP matching; Audience overlap analysis; Real-time availability; Automated valuation; Opportunity identification",
+    "automation_output": "IP integration opportunities with business case and value calculation",
+    "human_touchpoint": "Approve IP partnerships and commercial terms",
+    "handoff_to": "Production Scoping Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.5 Concept Scoping",
+    "process_lane": "",
+    "sub_step": "3.5 Concept Scoping",
+    "supplier": "IP Opportunity Agent",
+    "input": "Finalized creative concepts",
+    "systems_used": "Production Scoping Agent + Production Database + Cost Templates + Vendor Database",
+    "output": "Detailed production scope with requirements timeline and risk flags",
+    "customer": "Creative Labs",
+    "aht_mins": "15",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "70",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Finalized Concepts + Production Database",
+    "agent_actions": "Analyzes concept complexity; Identifies production requirements; References historical scopes; Generates detailed scope; Flags production challenges; Suggests cost optimizations; Creates production timeline",
+    "ai_capabilities": "Complexity analysis; Resource requirement identification; Historical data referencing; Risk identification; Cost optimization suggestions; 90% scope accuracy",
+    "automation_output": "Detailed production scope with requirements timeline and risk flags",
+    "human_touchpoint": "Review for complex or unique productions",
+    "handoff_to": "Review Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.6 Strategy & Concept Review",
+    "process_lane": "",
+    "sub_step": "3.6 Strategy & Concept Review",
+    "supplier": "Production Scoping Agent",
+    "input": "Complete strategy package with concepts and scopes",
+    "systems_used": "Review Orchestration Agent + Workflow Platform + Collaboration Tools + SAP Funnel",
+    "output": "Consolidated feedback with approval status and resolved conflicts",
+    "customer": "All review stakeholders",
+    "aht_mins": "15",
+    "e2e_tat_mins": "240",
+    "transaction_volume": "70",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Complete Strategy Package",
+    "agent_actions": "Routes to reviewers based on rules; Sets deadlines with reminders; Provides context and criteria; Consolidates feedback; Identifies conflicts; Tracks approval status; Escalates overdue reviews",
+    "ai_capabilities": "Parallel review routing; Structured feedback collection; Conflict identification; Real-time status tracking; Automated escalation",
+    "automation_output": "Consolidated feedback with approval status and resolved conflicts",
+    "human_touchpoint": "Resolve conflicting feedback; Provide final approval",
+    "handoff_to": "Solution Design Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.1 Creative Solution Design",
+    "process_lane": "",
+    "sub_step": "4.1 Creative Solution Design",
+    "supplier": "Review Orchestration Agent",
+    "input": "All approved strategy components",
+    "systems_used": "Solution Design Agent + Presentation Builder + SAP Funnel + Office Tools",
+    "output": "Complete creative solution blueprint with presentation deck and KPIs",
+    "customer": "Omnichannel Sales",
+    "aht_mins": "20",
+    "e2e_tat_mins": "20",
+    "transaction_volume": "65",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Approved Strategy + Concepts + Digital + IP + Scope",
+    "agent_actions": "Compiles all components; Generates visual blueprint; Creates client-facing summary; Maps to objectives; Generates presentation deck; Includes success metrics",
+    "ai_capabilities": "Instant compilation; Visual blueprint generation; Beautiful presentation creation; Objective mapping; KPI definition",
+    "automation_output": "Complete creative solution blueprint with presentation deck and KPIs",
+    "human_touchpoint": "Review and customize for client presentation",
+    "handoff_to": "Cost Estimation Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.2 Production Cost Estimation",
+    "process_lane": "",
+    "sub_step": "4.2 Production Cost Estimation",
+    "supplier": "Solution Design Agent",
+    "input": "Production scope document",
+    "systems_used": "Cost Estimation Agent + Cost Database + Vendor Management System + ML Models",
+    "output": "Detailed cost estimate with 90%+ accuracy and risk-adjusted contingency",
+    "customer": "Finance + Omnichannel Sales",
+    "aht_mins": "10",
+    "e2e_tat_mins": "30",
+    "transaction_volume": "65",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Production Scope + Historical Cost Data + Vendor Pricing",
+    "agent_actions": "Uses ML model for prediction; Analyzes scope complexity; Pulls current vendor pricing; Calculates internal/external costs; Includes contingency; Generates detailed breakdown; Tracks accuracy",
+    "ai_capabilities": "ML-based cost prediction (90%+ accuracy); Real-time vendor pricing; Risk-adjusted contingency; Learning from actuals; Predictable margins",
+    "automation_output": "Detailed cost estimate with 90%+ accuracy and risk-adjusted contingency",
+    "human_touchpoint": "Review estimates for unusual or complex productions",
+    "handoff_to": "Media Cost Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.3 Digital/Media Cost Estimation",
+    "process_lane": "",
+    "sub_step": "4.3 Digital/Media Cost Estimation",
+    "supplier": "Cost Estimation Agent",
+    "input": "Digital strategy + budget parameters",
+    "systems_used": "Media Cost Agent + Google Ad Manager + Meta Ads + TikTok Ads + Platform APIs",
+    "output": "Optimized media plan with costs and budget allocation by platform",
+    "customer": "Omnichannel Sales",
+    "aht_mins": "5",
+    "e2e_tat_mins": "15",
+    "transaction_volume": "50",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Platform APIs + Digital Strategy",
+    "agent_actions": "Pulls real-time platform pricing; Calculates reach/frequency; Optimizes media mix; Includes platform fees; Generates budget breakdown; Suggests optimization scenarios",
+    "ai_capabilities": "Real-time pricing integration; Reach/frequency calculation; Budget optimization algorithms; Scenario modeling; Zero manual calculation",
+    "automation_output": "Optimized media plan with costs and budget allocation by platform",
+    "human_touchpoint": "Review for strategic media decisions",
+    "handoff_to": "Performance Prediction Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.4 Performance Forecasting",
+    "process_lane": "",
+    "sub_step": "4.4 Performance Forecasting",
+    "supplier": "Media Cost Agent",
+    "input": "Complete solution + budget allocation",
+    "systems_used": "Performance Prediction Agent + ML Prediction Models + Analytics Warehouse",
+    "output": "Performance forecast with confidence intervals and scenario analysis",
+    "customer": "Business Intelligence + Omnichannel Sales",
+    "aht_mins": "10",
+    "e2e_tat_mins": "30",
+    "transaction_volume": "40",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Solution Details + Budget + Historical Performance Data",
+    "agent_actions": "Uses ML to predict KPIs; Analyzes creative quality; Factors seasonality and competition; Generates forecast with confidence intervals; Provides scenario analysis (best/likely/worst)",
+    "ai_capabilities": "ML-based prediction (85%+ accuracy); Probabilistic forecasting; Risk quantification; Scenario analysis; Continuous learning",
+    "automation_output": "Performance forecast with confidence intervals and scenario analysis",
+    "human_touchpoint": "Validate predictions for novel campaign types",
+    "handoff_to": "Pricing Strategy Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.5 Financial Modeling & Pricing",
+    "process_lane": "",
+    "sub_step": "4.5 Financial Modeling & Pricing",
+    "supplier": "Performance Prediction Agent",
+    "input": "All cost estimates + client data",
+    "systems_used": "Pricing Strategy Agent + SAP + Pricing Engine + Margin Rules + Client History",
+    "output": "Optimized pricing model with multiple scenarios and profitability analysis",
+    "customer": "Omnichannel Sales + Finance",
+    "aht_mins": "10",
+    "e2e_tat_mins": "30",
+    "transaction_volume": "65",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "All Cost Components + Client Budget + Historical Pricing",
+    "agent_actions": "Consolidates costs; Applies margin targets; Considers client budget and willingness to pay; Analyzes competitive benchmarks; Suggests optimal pricing; Generates scenarios; Calculates profitability",
+    "ai_capabilities": "Margin consistency; Competitive benchmarking; Multi-scenario generation; Profitability optimization; Win probability analysis",
+    "automation_output": "Optimized pricing model with multiple scenarios and profitability analysis",
+    "human_touchpoint": "Approve final pricing strategy",
+    "handoff_to": "Discount Governance Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.6 Discount Strategy & Approval",
+    "process_lane": "",
+    "sub_step": "4.6 Discount Strategy & Approval",
+    "supplier": "Pricing Strategy Agent",
+    "input": "Pricing model + discount request",
+    "systems_used": "Discount Governance Agent + Pricing Engine + SAP Funnel + Workflow Platform",
+    "output": "Approved pricing with discount governance and margin protection",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "5",
+    "e2e_tat_mins": "5",
+    "transaction_volume": "65",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Pricing Model + Discount Request + Client Tier Data",
+    "agent_actions": "Applies discount rules by client tier/volume; Auto-approves within limits; Routes requests requiring approval; Analyzes margin impact; Tracks discount patterns; Suggests value adds; Learns optimal strategies",
+    "ai_capabilities": "Automated discount rules; Margin impact analysis; Alternative value suggestions; Pattern learning; Instant auto-approval for 85% of requests",
+    "automation_output": "Approved pricing with discount governance and margin protection",
+    "human_touchpoint": "Approve discounts outside auto-approval thresholds",
+    "handoff_to": "Approval Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.1 Sales Manager Approval",
+    "process_lane": "",
+    "sub_step": "5.1 Sales Manager Approval",
+    "supplier": "Discount Governance Agent",
+    "input": "Complete proposal package with pricing",
+    "systems_used": "Approval Orchestration Agent + Workflow Platform + Mobile App + SAP Funnel",
+    "output": "Sales manager approval or feedback within SLA",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "10",
+    "e2e_tat_mins": "120",
+    "transaction_volume": "60",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Proposal Package + Approval Rules",
+    "agent_actions": "Auto-routes to sales manager; Provides approval context and metrics; Highlights exceptions/risks; Sets SLA and reminders; Enables mobile approval; Tracks status; Escalates if overdue",
+    "ai_capabilities": "Intelligent routing; Mobile approval; SLA tracking; Automated reminders; Real-time status; 80% faster approvals",
+    "automation_output": "Sales manager approval or feedback within SLA",
+    "human_touchpoint": "Sales manager reviews and approves/rejects",
+    "handoff_to": "Strategy Validation Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.2 Strategy Review Approval",
+    "process_lane": "",
+    "sub_step": "5.2 Strategy Review Approval",
+    "supplier": "Approval Orchestration Agent",
+    "input": "Proposal + original strategy framework",
+    "systems_used": "Strategy Validation Agent + Workflow Platform + Strategy Framework + AI Validation",
+    "output": "Strategy approval or feedback on exceptions",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "5",
+    "e2e_tat_mins": "120",
+    "transaction_volume": "70",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Proposal + Strategy Framework",
+    "agent_actions": "Validates solution against strategy; Checks brief alignment; Flags deviations; Auto-approves if fully aligned; Routes exceptions to strategy lead; Consolidates feedback",
+    "ai_capabilities": "Strategy compliance checking; Automated validation; Exception-only routing; 95% auto-approval rate; Consistency enforcement",
+    "automation_output": "Strategy approval or feedback on exceptions",
+    "human_touchpoint": "Review only exceptions and strategic deviations",
+    "handoff_to": "Finance Approval Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.3 Finance Approval",
+    "process_lane": "",
+    "sub_step": "5.3 Finance Approval",
+    "supplier": "Strategy Validation Agent",
+    "input": "Pricing model + financial data",
+    "systems_used": "Finance Approval Agent + Workflow Platform + SAP + Margin Rules",
+    "output": "Finance approval or margin optimization suggestions",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "5",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "65",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Pricing Data + Margin Targets + Policy Rules",
+    "agent_actions": "Validates margin against targets; Checks pricing guidelines; Flags profitability risks; Auto-approves deals meeting criteria; Routes exceptions to finance manager; Suggests margin improvements; Tracks patterns",
+    "ai_capabilities": "Margin compliance validation; Auto-approval for 85% of deals; Instant validation; Margin optimization suggestions; Policy enforcement",
+    "automation_output": "Finance approval or margin optimization suggestions",
+    "human_touchpoint": "Approve only deals outside policy",
+    "handoff_to": "Production Feasibility Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.4 Creative Feasibility Confirmation",
+    "process_lane": "",
+    "sub_step": "5.4 Creative Feasibility Confirmation",
+    "supplier": "Finance Approval Agent",
+    "input": "Production scope + timeline requirements",
+    "systems_used": "Production Feasibility Agent + Resource Management + Production Planning + Workflow Platform",
+    "output": "Feasibility confirmation or alternative timelines",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "5",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "60",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Production Scope + Resource Availability + Capacity Data",
+    "agent_actions": "Validates scope against capacity; Checks resource availability; Identifies production constraints; Suggests optimizations; Auto-confirms if feasible; Routes constraints to creative director; Proposes alternatives",
+    "ai_capabilities": "Real-time capacity checking; Constraint identification; 90% auto-confirmation; Alternative timeline generation; Resource optimization",
+    "automation_output": "Feasibility confirmation or alternative timelines",
+    "human_touchpoint": "Resolve complex production constraints",
+    "handoff_to": "Strategic Deal Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.5 Leadership Approval (High-Value)",
+    "process_lane": "",
+    "sub_step": "5.5 Leadership Approval (High-Value)",
+    "supplier": "Production Feasibility Agent",
+    "input": "High-value proposal package (>threshold)",
+    "systems_used": "Strategic Deal Agent + Workflow Platform + Executive Dashboard + Mobile App",
+    "output": "Leadership approval with conditions or strategic guidance",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "10",
+    "e2e_tat_mins": "240",
+    "transaction_volume": "15",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "High-Value Proposal + Strategic Context",
+    "agent_actions": "Identifies deals requiring leadership approval; Prepares executive summary and key metrics; Highlights strategic importance and risks; Suggests optimal review timing; Routes to appropriate leader; Enables mobile approval; Tracks decisions",
+    "ai_capabilities": "Strategic deal identification; Executive summary generation; Risk highlighting; Mobile-enabled approval; Optimal timing suggestion; 90% faster reviews",
+    "automation_output": "Leadership approval with conditions or strategic guidance",
+    "human_touchpoint": "Leadership reviews strategic deals and provides guidance",
+    "handoff_to": "Feedback Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.6 Approval Consolidation & Rework",
+    "process_lane": "",
+    "sub_step": "5.6 Approval Consolidation & Rework",
+    "supplier": "Strategic Deal Agent",
+    "input": "All approval feedback from multiple reviewers",
+    "systems_used": "Feedback Orchestration Agent + Workflow Platform + Collaboration Tools + Version Control",
+    "output": "Consolidated feedback with updated proposal and resolved conflicts",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "20",
+    "e2e_tat_mins": "120",
+    "transaction_volume": "60",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "All Approval Feedback + Proposal Versions",
+    "agent_actions": "Aggregates all feedback; Identifies conflicts; Suggests resolution approaches; Prioritizes by impact; Auto-applies non-conflicting changes; Routes conflicts for resolution; Tracks version changes",
+    "ai_capabilities": "Automated change application; Conflict identification; Impact prioritization; Version control; 80% fewer rework rounds; Complete audit trail",
+    "automation_output": "Consolidated feedback with updated proposal and resolved conflicts",
+    "human_touchpoint": "Resolve conflicting feedback and approve final version",
+    "handoff_to": "Proposal Generation Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.1 Proposal Document Creation",
+    "process_lane": "",
+    "sub_step": "6.1 Proposal Document Creation",
+    "supplier": "Feedback Orchestration Agent",
+    "input": "All approved content + client data",
+    "systems_used": "Proposal Generation Agent + Proposal Builder + SAP Funnel + Document Automation + Brand Templates",
+    "output": "Professional proposal document in multiple formats (PDF/PPT/Interactive)",
+    "customer": "Client/Agency",
+    "aht_mins": "15",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "60",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Approved Content + CRM Data + Brand Templates",
+    "agent_actions": "Auto-populates template from CRM; Inserts strategy/concepts/visuals; Formats per brand guidelines; Generates executive summary; Includes cost breakdowns and timelines; Creates client customizations; Produces multiple formats",
+    "ai_capabilities": "Auto-population; Brand compliance; Multi-format generation; Client personalization; 95% reduction in creation time; Zero formatting errors",
+    "automation_output": "Professional proposal document in multiple formats (PDF/PPT/Interactive)",
+    "human_touchpoint": "Review for client-specific customization",
+    "handoff_to": "Proposal QA Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.2 Proposal Quality Assurance",
+    "process_lane": "",
+    "sub_step": "6.2 Proposal Quality Assurance",
+    "supplier": "Proposal Generation Agent",
+    "input": "Draft proposal document",
+    "systems_used": "Proposal QA Agent + QA Engine + Brand Guidelines + Validation Rules",
+    "output": "QA-approved proposal or detailed error report",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "3",
+    "e2e_tat_mins": "30",
+    "transaction_volume": "60",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Draft Proposal + QA Checklist + Brand Guidelines",
+    "agent_actions": "Runs comprehensive QA checklist; Validates data accuracy (names/dates/numbers); Checks brand compliance; Verifies completeness; Flags inconsistencies or errors; Suggests improvements; Confirms approvals attached",
+    "ai_capabilities": "Comprehensive validation; 99% error detection; Brand guideline compliance; Data accuracy checking; Instant validation; Automated improvements",
+    "automation_output": "QA-approved proposal or detailed error report",
+    "human_touchpoint": "Review flagged issues only",
+    "handoff_to": "Proposal Delivery Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.3 Proposal Submission to Client",
+    "process_lane": "",
+    "sub_step": "6.3 Proposal Submission to Client",
+    "supplier": "Proposal QA Agent",
+    "input": "QA-approved proposal + client contacts",
+    "systems_used": "Proposal Delivery Agent + Proposal Portal + Email Tracking + Notification System",
+    "output": "Delivered proposal with engagement tracking activated",
+    "customer": "Client/Agency",
+    "aht_mins": "2",
+    "e2e_tat_mins": "2",
+    "transaction_volume": "60",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Approved Proposal + Client Contact Data",
+    "agent_actions": "Delivers via client's preferred channel; Enables interactive experience; Tracks engagement (opens/time/sections); Sends receipt confirmation; Sets follow-up reminders; Notifies when viewed; Captures questions",
+    "ai_capabilities": "Multi-channel delivery; Engagement tracking; Read receipts; Automated reminders; Real-time notifications; Interactive proposals",
+    "automation_output": "Delivered proposal with engagement tracking activated",
+    "human_touchpoint": "Monitor high-value proposal engagement",
+    "handoff_to": "Client Engagement Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.4 Client Review Period Monitoring",
+    "process_lane": "",
+    "sub_step": "6.4 Client Review Period Monitoring",
+    "supplier": "Proposal Delivery Agent",
+    "input": "Proposal engagement data in real-time",
+    "systems_used": "Client Engagement Agent + Proposal Portal + Engagement Analytics + Behavioral AI",
+    "output": "Engagement insights + follow-up recommendations + readiness signals",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "N/A",
+    "e2e_tat_mins": "4320",
+    "transaction_volume": "55",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Proposal Portal Analytics + Client Behavior Data",
+    "agent_actions": "Monitors client engagement; Identifies high-interest sections; Detects internal sharing; Sends helpful content based on behavior; Alerts if no engagement; Identifies readiness-to-buy signals; Suggests optimal follow-up timing",
+    "ai_capabilities": "Behavioral analytics; Engagement pattern detection; Readiness signal identification; Proactive content delivery; 50% faster decision cycle; Optimal timing suggestions",
+    "automation_output": "Engagement insights + follow-up recommendations + readiness signals",
+    "human_touchpoint": "Strategic follow-up based on engagement insights",
+    "handoff_to": "Q&A Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.5 Proposal Q&A Management",
+    "process_lane": "",
+    "sub_step": "6.5 Proposal Q&A Management",
+    "supplier": "Client Engagement Agent",
+    "input": "Client questions across channels",
+    "systems_used": "Q&A Orchestration Agent + Q&A Platform + Knowledge Base + Collaboration Tools + ChatGPT",
+    "output": "Comprehensive answers with supporting materials and FAQ generation",
+    "customer": "Client/Agency",
+    "aht_mins": "15",
+    "e2e_tat_mins": "480",
+    "transaction_volume": "55",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Client Questions + Knowledge Base + Expert Network",
+    "agent_actions": "Monitors questions across channels; Routes to appropriate experts; Suggests answers from knowledge base; Learns from past Q&A; Consolidates in one thread; Auto-generates FAQ; Tracks unanswered questions",
+    "ai_capabilities": "80% instant answers from knowledge base; Intelligent routing; Learning system; Multi-expert coordination; FAQ generation; Complete documentation",
+    "automation_output": "Comprehensive answers with supporting materials and FAQ generation",
+    "human_touchpoint": "Answer complex strategic questions requiring human judgment",
+    "handoff_to": "Revision Management Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.6 Proposal Revisions",
+    "process_lane": "",
+    "sub_step": "6.6 Proposal Revisions",
+    "supplier": "Q&A Orchestration Agent",
+    "input": "Client feedback + change requests",
+    "systems_used": "Revision Management Agent + Version Control + Change Impact Analysis + Workflow Platform",
+    "output": "Updated proposal with impact analysis and change summary",
+    "customer": "Client/Agency",
+    "aht_mins": "30",
+    "e2e_tat_mins": "720",
+    "transaction_volume": "40",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Change Requests + Current Proposal + Impact Models",
+    "agent_actions": "Analyzes revision requests; Calculates cost/timeline impacts; Flags scope creep; Suggests margin-protecting alternatives; Auto-applies minor changes; Routes significant changes for approval; Tracks versions; Generates change summary",
+    "ai_capabilities": "Automated impact analysis; Scope creep prevention; Alternative suggestions; 80% faster revisions; Change tracking; Clear audit trail",
+    "automation_output": "Updated proposal with impact analysis and change summary",
+    "human_touchpoint": "Approve scope changes and repricing decisions",
+    "handoff_to": "Presentation Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.7 Presentation Preparation",
+    "process_lane": "",
+    "sub_step": "6.7 Presentation Preparation",
+    "supplier": "Revision Management Agent",
+    "input": "Finalized proposal + client insights",
+    "systems_used": "Presentation Orchestration Agent + Presentation Builder + Collaboration Platform + Calendar",
+    "output": "Presentation deck + speaker notes + rehearsal scheduled + team aligned",
+    "customer": "Presentation Team",
+    "aht_mins": "20",
+    "e2e_tat_mins": "120",
+    "transaction_volume": "50",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Final Proposal + Client Intelligence + Team Availability",
+    "agent_actions": "Generates presentation from proposal; Adapts to presentation format; Creates speaker notes; Suggests flow; Identifies anticipated questions; Prepares response materials; Schedules rehearsal; Sends pre-read",
+    "ai_capabilities": "Auto-deck generation; Speaker note creation; Question anticipation; 90% prep time reduction; Team coordination; Professional formatting",
+    "automation_output": "Presentation deck + speaker notes + rehearsal scheduled + team aligned",
+    "human_touchpoint": "Rehearse and customize presentation approach",
+    "handoff_to": "Presentation Intelligence Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.8 Client Presentation Delivery",
+    "process_lane": "",
+    "sub_step": "6.8 Client Presentation Delivery",
+    "supplier": "Presentation Orchestration Agent",
+    "input": "Presentation deck + live client meeting",
+    "systems_used": "Presentation Intelligence Agent + Video Conferencing AI + Real-time Transcription + Sentiment Analysis",
+    "output": "Meeting transcript + summary + action items + engagement insights + sentiment analysis",
+    "customer": "Client/Agency",
+    "aht_mins": "90",
+    "e2e_tat_mins": "90",
+    "transaction_volume": "50",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Live Presentation + Video/Audio Feed",
+    "agent_actions": "Provides real-time talking points; Monitors client engagement; Detects reactions and sentiment; Suggests content emphasis; Captures questions and action items; Transcribes meeting; Generates summary; Identifies next steps",
+    "ai_capabilities": "Real-time sentiment detection; Engagement monitoring; Automatic transcription; Action item capture; Meeting summary generation; Insight extraction",
+    "automation_output": "Meeting transcript + summary + action items + engagement insights + sentiment analysis",
+    "human_touchpoint": "Deliver presentation with AI assistance and human connection",
+    "handoff_to": "Negotiation Intelligence Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.9 Negotiation Support",
+    "process_lane": "",
+    "sub_step": "6.9 Negotiation Support",
+    "supplier": "Presentation Intelligence Agent",
+    "input": "Client negotiation requests + constraints",
+    "systems_used": "Negotiation Intelligence Agent + Pricing Engine + Client History + Real-time Calculator + Negotiation Database",
+    "output": "Negotiation strategy + scenario analysis + recommendations + walk-away thresholds",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "180",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "45",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Human-in-the-Loop",
+    "input_source": "Client Requests + Historical Negotiations + Margin Rules",
+    "agent_actions": "Analyzes client negotiation patterns; Suggests strategies; Calculates scenarios in real-time; Provides walk-away thresholds; Suggests value adds vs discounts; Tracks negotiation history; Learns winning tactics; Alerts on profitability",
+    "ai_capabilities": "Pattern analysis; Real-time scenario modeling; Win probability increase 25%; Margin protection; Learning system; Data-driven recommendations",
+    "automation_output": "Negotiation strategy + scenario analysis + recommendations + walk-away thresholds",
+    "human_touchpoint": "Lead negotiation with AI-powered recommendations and strategic judgment",
+    "handoff_to": "Deal Structuring Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.10 Deal Finalization & Structuring",
+    "process_lane": "",
+    "sub_step": "6.10 Deal Finalization & Structuring",
+    "supplier": "Negotiation Intelligence Agent",
+    "input": "Negotiated agreement + all terms",
+    "systems_used": "Deal Structuring Agent + SAP Funnel + Document Generator + Workflow Platform",
+    "output": "Final deal terms document + delivery brief + audit trail",
+    "customer": "Finance + Legal + Creative Labs",
+    "aht_mins": "10",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "40",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Agreed Terms + Negotiation Outcomes",
+    "agent_actions": "Consolidates agreed terms; Generates deal summary; Validates against approval conditions; Flags deviations requiring re-approval; Structures payment terms; Defines deliverables and milestones; Creates delivery brief; Logs in CRM",
+    "ai_capabilities": "Complete documentation; Deviation detection; Auto-populated delivery brief; 95% error reduction; Complete audit trail; Compliance checking",
+    "automation_output": "Final deal terms document + delivery brief + audit trail",
+    "human_touchpoint": "Review and confirm final terms before contract generation",
+    "handoff_to": "Contract Generation Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.1 Contract Preparation",
+    "process_lane": "",
+    "sub_step": "7.1 Contract Preparation",
+    "supplier": "Deal Structuring Agent",
+    "input": "Final deal terms document",
+    "systems_used": "Contract Generation Agent + DocuSign + Contract Database + SAP + Document Automation",
+    "output": "Contract + IO ready for signature with all attachments",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "15",
+    "e2e_tat_mins": "240",
+    "transaction_volume": "40",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Deal Terms + Contract Templates + Legal Requirements",
+    "agent_actions": "Selects appropriate template; Auto-populates all terms; Includes negotiated changes; Validates legal compliance; Generates insertion orders; Attaches supporting documents; Routes to legal only if non-standard; Prepares for e-signature",
+    "ai_capabilities": "Template selection; Auto-population; Legal compliance checking; 80% require no legal review; 90% faster generation; Zero errors",
+    "automation_output": "Contract + IO ready for signature with all attachments",
+    "human_touchpoint": "Legal reviews only non-standard or high-risk contracts",
+    "handoff_to": "Signature Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.2 Contract Execution & Signature",
+    "process_lane": "",
+    "sub_step": "7.2 Contract Execution & Signature",
+    "supplier": "Contract Generation Agent",
+    "input": "Final contract + IO + signatory list",
+    "systems_used": "Signature Orchestration Agent + DocuSign + Notification System + Workflow Platform",
+    "output": "Fully executed contract with all signatures",
+    "customer": "Finance + Creative Labs + Ad Ops",
+    "aht_mins": "5",
+    "e2e_tat_mins": "720",
+    "transaction_volume": "38",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Contract Package + Signatory Details + Signing Sequence",
+    "agent_actions": "Sends via DocuSign; Routes to signatories in sequence; Monitors signature status; Sends automated reminders; Enables mobile signing; Alerts if stalled; Escalates overdue; Confirms when fully executed",
+    "ai_capabilities": "Sequential routing; Automated reminders; 80% signature time reduction; Mobile-enabled; Real-time status tracking; Escalation management",
+    "automation_output": "Fully executed contract with all signatures",
+    "human_touchpoint": "Intervene only if signatures stalled >5 days",
+    "handoff_to": "Handoff Orchestration Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.3 Deal Closure & Delivery Handoff",
+    "process_lane": "",
+    "sub_step": "7.3 Deal Closure & Delivery Handoff",
+    "supplier": "Signature Orchestration Agent",
+    "input": "Signed contract + all project materials",
+    "systems_used": "Handoff Orchestration Agent + SAP Funnel + Creative Management System + DAM + Collaboration Platform + Calendar",
+    "output": "Complete delivery package + project setup + kickoff scheduled + zero information loss",
+    "customer": "Creative Labs + Ad Ops + Campaign Success",
+    "aht_mins": "10",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "38",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully Automated",
+    "input_source": "Signed Contract + All Project Assets + Client Intelligence",
+    "agent_actions": "Closes opportunity in CRM (won); Generates comprehensive delivery brief (strategy/creative/scope/budget/contacts); Creates project in management system; Assigns delivery team; Schedules kickoff; Transfers documents; Sets up tracking",
+    "ai_capabilities": "Perfect handoff; Zero information loss; Instant project setup; Complete context transfer; Team notification; Automated tracking setup; All documents organized",
+    "automation_output": "Complete delivery package + project setup + kickoff scheduled + zero information loss",
+    "human_touchpoint": "Attend delivery kickoff and ensure smooth transition",
+    "handoff_to": "Creative Production Team (Process 3B)",
+    "automation_selected": false,
+    "edited_fields": []
+  }
+];
+    let lanesData = [
+  {
+    "name": "Creative Brief Intake",
+    "steps": [
+      {
+        "process_step": "1.1 Creative Brief Intake",
+        "process_lane": "",
+        "sub_step": "1.1 Creative Brief Intake",
+        "supplier": "Client/Agency",
+        "input": "Creative brief request via email/meeting/form",
+        "systems_used": "Brief Intake Agent + SAP Funnel API + Email Integration + NLP Engine + Web Forms",
+        "output": "Structured brief logged in system with completeness score",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "2",
+        "e2e_tat_mins": "2",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Email, Web Form, Teams, WhatsApp",
+        "agent_actions": "Monitors multiple channels; Extracts key information using NLP; Auto-classifies brief type; Validates completeness; Auto-logs in SAP Funnel with metadata",
+        "ai_capabilities": "NLP for information extraction; Multi-channel monitoring; Auto-classification; Completeness validation; 24/7 availability",
+        "automation_output": "Structured brief logged in system with completeness score",
+        "human_touchpoint": "Review flagged incomplete briefs",
+        "handoff_to": "Brief Intelligence Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 0
+      },
+      {
+        "process_step": "1.2 Brief Clarification",
+        "process_lane": "",
+        "sub_step": "1.2 Brief Clarification",
+        "supplier": "Brief Intake Agent",
+        "input": "Incomplete brief flagged by system",
+        "systems_used": "Brief Intelligence Agent + SAP Funnel + Email Automation + ChatGPT/LLM",
+        "output": "Complete validated brief or escalation for human review",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "5",
+        "e2e_tat_mins": "240",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "SAP Funnel + Brief Intake Agent",
+        "agent_actions": "Analyzes brief against checklist; Identifies missing information; Generates targeted questions; Auto-sends clarification request; Monitors responses; Follows up automatically",
+        "ai_capabilities": "NLP for gap analysis; Pattern learning from past briefs; Automated question generation; Email automation; Follow-up scheduling",
+        "automation_output": "Complete validated brief or escalation for human review",
+        "human_touchpoint": "Review and approve AI-generated questions for complex cases",
+        "handoff_to": "Brief Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 1
+      },
+      {
+        "process_step": "1.3 Brief Validation & Enrichment",
+        "process_lane": "",
+        "sub_step": "1.3 Brief Validation & Enrichment",
+        "supplier": "Brief Intelligence Agent",
+        "input": "Complete brief responses from client",
+        "systems_used": "Brief Orchestration Agent + SAP Funnel + Workflow Engine + Calendar Integration",
+        "output": "Enriched brief package with team assignments and kickoff scheduled",
+        "customer": "Omnichannel Strategy Team",
+        "aht_mins": "3",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "100",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "SAP Funnel + Client Responses",
+        "agent_actions": "Consolidates information; Cross-references brand guidelines; Flags conflicts; Enriches with client preferences; Auto-routes to teams; Creates kickoff meeting invite",
+        "ai_capabilities": "Intelligent routing based on brief type and team expertise; Brand guideline validation; Calendar integration; Real-time team availability check",
+        "automation_output": "Enriched brief package with team assignments and kickoff scheduled",
+        "human_touchpoint": "Final approval for high-value or complex briefs",
+        "handoff_to": "Client Intelligence Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 2
+      },
+      {
+        "process_step": "1.4 Client History Review",
+        "process_lane": "",
+        "sub_step": "1.4 Client History Review",
+        "supplier": "Brief Orchestration Agent",
+        "input": "Client ID + Brief type",
+        "systems_used": "Client Intelligence Agent + SAP Funnel + Unified CDP + DAM + Analytics Warehouse",
+        "output": "Comprehensive client intelligence report with past performance and creative preferences",
+        "customer": "Omnichannel Strategy Team",
+        "aht_mins": "3",
+        "e2e_tat_mins": "3",
+        "transaction_volume": "100",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Unified CDP + SAP Funnel + DAM",
+        "agent_actions": "Pulls complete client history; Retrieves past creative work; Analyzes campaign performance; Identifies creative preferences; Generates insight summary; Suggests relevant case studies",
+        "ai_capabilities": "360° client data aggregation; Performance pattern analysis; Preference identification; Automated insight generation; Instant historical data access",
+        "automation_output": "Comprehensive client intelligence report with past performance and creative preferences",
+        "human_touchpoint": "Review insights for strategic accounts",
+        "handoff_to": "Resource Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 3
+      },
+      {
+        "process_step": "1.5 Team Assignment & Kickoff",
+        "process_lane": "",
+        "sub_step": "1.5 Team Assignment & Kickoff",
+        "supplier": "Client Intelligence Agent",
+        "input": "Complete brief + team requirements",
+        "systems_used": "Resource Orchestration Agent + Resource Management System + Calendar API + SAP Funnel",
+        "output": "Optimized team assignments with scheduled kickoff and briefing materials distributed",
+        "customer": "All assigned teams",
+        "aht_mins": "2",
+        "e2e_tat_mins": "15",
+        "transaction_volume": "100",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Resource Management System + Brief Requirements",
+        "agent_actions": "Analyzes brief complexity; Checks team availability and workload; Matches expertise to requirements; Optimizes resource allocation; Auto-schedules kickoff; Sends briefing materials",
+        "ai_capabilities": "Real-time capacity management; Intelligent skill matching; Calendar optimization; Workload balancing; Automated scheduling",
+        "automation_output": "Optimized team assignments with scheduled kickoff and briefing materials distributed",
+        "human_touchpoint": "Override for strategic prioritization",
+        "handoff_to": "Brief Strategy Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 4
+      }
+    ]
+  },
+  {
+    "name": "Brief Interpretation Workshop",
+    "steps": [
+      {
+        "process_step": "2.1 Brief Interpretation Workshop",
+        "process_lane": "",
+        "sub_step": "2.1 Brief Interpretation Workshop",
+        "supplier": "All assigned teams",
+        "input": "Complete brief with client intelligence",
+        "systems_used": "Brief Strategy Agent + Collaboration Platform + ChatGPT/LLM + Chaching + SAP Funnel",
+        "output": "AI-enhanced brief interpretation document with aligned objectives",
+        "customer": "Omnichannel Strategy Team",
+        "aht_mins": "45",
+        "e2e_tat_mins": "45",
+        "transaction_volume": "100",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "SAP Funnel + Client Intelligence Report",
+        "agent_actions": "Pre-analyzes brief; Generates interpretation framework; Identifies key objectives; Suggests strategic approaches; Facilitates virtual workshop; Documents decisions in real-time; Flags misalignments",
+        "ai_capabilities": "Pre-workshop analysis; Strategic approach recommendations based on similar campaigns; Real-time documentation; Guided facilitation; Misalignment detection",
+        "automation_output": "AI-enhanced brief interpretation document with aligned objectives",
+        "human_touchpoint": "Lead strategic discussion and make final decisions",
+        "handoff_to": "Audience Intelligence Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 5
+      },
+      {
+        "process_step": "2.2 Audience & Market Research",
+        "process_lane": "",
+        "sub_step": "2.2 Audience & Market Research",
+        "supplier": "Brief Strategy Agent",
+        "input": "Brief objectives + target audience parameters",
+        "systems_used": "Audience Intelligence Agent + RIPPLE + Hypeauditor + Brandwatch + Nielsen + Unified Data Warehouse",
+        "output": "Comprehensive audience insight report with visuals and targeting strategies",
+        "customer": "Omnichannel Strategy Team",
+        "aht_mins": "8",
+        "e2e_tat_mins": "30",
+        "transaction_volume": "80",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Multiple Audience Intelligence Systems + Data Warehouse",
+        "agent_actions": "Aggregates data from all systems; Analyzes demographics and behaviors; Identifies segments and personas; Pulls competitor strategies; Generates social listening insights; Creates visual profiles; Suggests targeting",
+        "ai_capabilities": "Multi-source data aggregation; Real-time data analysis; Competitive intelligence; Social listening; Visual profile generation; Instant insights",
+        "automation_output": "Comprehensive audience insight report with visuals and targeting strategies",
+        "human_touchpoint": "Review and validate insights for strategic campaigns",
+        "handoff_to": "Benchmark Intelligence Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 6
+      },
+      {
+        "process_step": "2.3 Performance Benchmarking",
+        "process_lane": "",
+        "sub_step": "2.3 Performance Benchmarking",
+        "supplier": "Audience Intelligence Agent",
+        "input": "Brief parameters (industry/objective/channel)",
+        "systems_used": "Benchmark Intelligence Agent + Analytics Warehouse + Chaching + ML Models",
+        "output": "Performance benchmark report with targets and confidence intervals",
+        "customer": "Omnichannel Strategy Team",
+        "aht_mins": "5",
+        "e2e_tat_mins": "15",
+        "transaction_volume": "60",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Analytics Warehouse + Campaign Database",
+        "agent_actions": "Searches for similar campaigns; Filters by multiple dimensions; Calculates benchmarks; Identifies success factors; Generates report with confidence intervals; Suggests performance targets",
+        "ai_capabilities": "Campaign similarity matching; Statistical benchmark calculation; Success factor identification; ML-powered predictions; Continuous learning from outcomes",
+        "automation_output": "Performance benchmark report with targets and confidence intervals",
+        "human_touchpoint": "Validate benchmarks for novel campaign types",
+        "handoff_to": "Creative Strategy Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 7
+      },
+      {
+        "process_step": "2.4 Creative Strategy Development",
+        "process_lane": "",
+        "sub_step": "2.4 Creative Strategy Development",
+        "supplier": "Benchmark Intelligence Agent",
+        "input": "Brief + Audience insights + Benchmarks",
+        "systems_used": "Creative Strategy Agent + ChatGPT/LLM + Chaching + Analytics Warehouse + Strategy Framework",
+        "output": "3-5 strategic options with rationale and success probability scoring",
+        "customer": "Omnichannel Strategy Team + Creative Labs",
+        "aht_mins": "90",
+        "e2e_tat_mins": "480",
+        "transaction_volume": "80",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "All previous agent outputs",
+        "agent_actions": "Analyzes all inputs; Identifies strategic territories; Suggests creative approaches based on past success; Generates multiple options; Scores against objectives; Creates strategy framework; Learns from outcomes",
+        "ai_capabilities": "Data-driven strategy generation; Multi-option development; Evidence-based recommendations; Success probability scoring; Continuous learning",
+        "automation_output": "3-5 strategic options with rationale and success probability scoring",
+        "human_touchpoint": "Refine AI recommendations; Apply creative judgment; Make strategic decisions",
+        "handoff_to": "Creative Concept Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 8
+      }
+    ]
+  },
+  {
+    "name": "Concept Ideation",
+    "steps": [
+      {
+        "process_step": "3.1 Concept Ideation",
+        "process_lane": "",
+        "sub_step": "3.1 Concept Ideation",
+        "supplier": "Creative Strategy Agent",
+        "input": "Creative strategy + brand guidelines",
+        "systems_used": "Creative Concept Agent + ChatGPT/LLM + Generative AI (Midjourney/DALL-E) + Freepik + Chaching",
+        "output": "15 AI-generated concepts with visuals across strategic territories",
+        "customer": "Creative Labs + Strategy Team",
+        "aht_mins": "30",
+        "e2e_tat_mins": "120",
+        "transaction_volume": "70",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Strategy Framework + Brand Guidelines + Past Campaign Database",
+        "agent_actions": "Analyzes strategy; Generates concept ideas; Creates visual/copy concepts; References successful campaigns; Adapts concepts to channels; Scores against brief criteria; Creates concept boards",
+        "ai_capabilities": "Generative AI for visual and copy creation; Multi-concept generation (10-15 ideas); Channel adaptation; Success database referencing; Visual concept board creation",
+        "automation_output": "15 AI-generated concepts with visuals across strategic territories",
+        "human_touchpoint": "Curate AI concepts; Add creative intuition; Refine top concepts",
+        "handoff_to": "Concept Optimization Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 9
+      },
+      {
+        "process_step": "3.2 Concept Refinement & Selection",
+        "process_lane": "",
+        "sub_step": "3.2 Concept Refinement & Selection",
+        "supplier": "Creative Concept Agent",
+        "input": "10-15 initial concepts",
+        "systems_used": "Concept Optimization Agent + ML Prediction Models + Brand Guidelines Database + Client History Analytics",
+        "output": "Top 3 refined concepts with performance predictions and client fit scores",
+        "customer": "Creative Labs + Omnichannel Sales",
+        "aht_mins": "30",
+        "e2e_tat_mins": "180",
+        "transaction_volume": "70",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Initial Concepts + Client History + Brand Guidelines",
+        "agent_actions": "Scores concepts against objectives; Predicts performance using ML; Analyzes brand alignment; Identifies client preferences; Suggests refinements; Creates comparison matrix; Recommends top concepts",
+        "ai_capabilities": "ML-based performance prediction; Brand guideline validation; Client preference matching; Objective scoring; Predictive analytics",
+        "automation_output": "Top 3 refined concepts with performance predictions and client fit scores",
+        "human_touchpoint": "Apply creative judgment; Select final concepts; Validate client alignment",
+        "handoff_to": "Digital Strategy Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 10
+      },
+      {
+        "process_step": "3.3 Digital/Social Integration",
+        "process_lane": "",
+        "sub_step": "3.3 Digital/Social Integration",
+        "supplier": "Concept Optimization Agent",
+        "input": "Refined creative concepts + digital brief",
+        "systems_used": "Digital Strategy Agent + Hypeauditor + Brandwatch + Social Platform APIs + Trend Analysis Tools",
+        "output": "Comprehensive digital strategy with platform-specific plans and performance estimates",
+        "customer": "Digital Solutioning Team",
+        "aht_mins": "15",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "50",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Social Platform APIs + Trend Data + Concept Outputs",
+        "agent_actions": "Analyzes real-time trends; Pulls platform best practices; Identifies relevant influencers; Suggests platform adaptations; Generates content calendar; Estimates reach and engagement; Creates activation plan",
+        "ai_capabilities": "Real-time trend monitoring; Platform-specific optimization; Influencer matching; Reach/engagement forecasting; Always-on platform insights",
+        "automation_output": "Comprehensive digital strategy with platform-specific plans and performance estimates",
+        "human_touchpoint": "Review for brand alignment and platform appropriateness",
+        "handoff_to": "IP Opportunity Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 11
+      },
+      {
+        "process_step": "3.4 Content/IP Integration",
+        "process_lane": "",
+        "sub_step": "3.4 Content/IP Integration",
+        "supplier": "Digital Strategy Agent",
+        "input": "Creative concepts + content requirements",
+        "systems_used": "IP Opportunity Agent + IP Inventory System + Audience Analytics + Chaching",
+        "output": "IP integration opportunities with business case and value calculation",
+        "customer": "Integrated Content & Solutions Team",
+        "aht_mins": "10",
+        "e2e_tat_mins": "30",
+        "transaction_volume": "40",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "IP Inventory Database + Audience Data + Concepts",
+        "agent_actions": "Maintains real-time IP inventory; Matches concepts to IP by audience overlap and brand fit; Suggests integration approaches; Calculates IP value and pricing; Generates integration proposal",
+        "ai_capabilities": "Intelligent IP matching; Audience overlap analysis; Real-time availability; Automated valuation; Opportunity identification",
+        "automation_output": "IP integration opportunities with business case and value calculation",
+        "human_touchpoint": "Approve IP partnerships and commercial terms",
+        "handoff_to": "Production Scoping Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 12
+      },
+      {
+        "process_step": "3.5 Concept Scoping",
+        "process_lane": "",
+        "sub_step": "3.5 Concept Scoping",
+        "supplier": "IP Opportunity Agent",
+        "input": "Finalized creative concepts",
+        "systems_used": "Production Scoping Agent + Production Database + Cost Templates + Vendor Database",
+        "output": "Detailed production scope with requirements timeline and risk flags",
+        "customer": "Creative Labs",
+        "aht_mins": "15",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "70",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Finalized Concepts + Production Database",
+        "agent_actions": "Analyzes concept complexity; Identifies production requirements; References historical scopes; Generates detailed scope; Flags production challenges; Suggests cost optimizations; Creates production timeline",
+        "ai_capabilities": "Complexity analysis; Resource requirement identification; Historical data referencing; Risk identification; Cost optimization suggestions; 90% scope accuracy",
+        "automation_output": "Detailed production scope with requirements timeline and risk flags",
+        "human_touchpoint": "Review for complex or unique productions",
+        "handoff_to": "Review Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 13
+      },
+      {
+        "process_step": "3.6 Strategy & Concept Review",
+        "process_lane": "",
+        "sub_step": "3.6 Strategy & Concept Review",
+        "supplier": "Production Scoping Agent",
+        "input": "Complete strategy package with concepts and scopes",
+        "systems_used": "Review Orchestration Agent + Workflow Platform + Collaboration Tools + SAP Funnel",
+        "output": "Consolidated feedback with approval status and resolved conflicts",
+        "customer": "All review stakeholders",
+        "aht_mins": "15",
+        "e2e_tat_mins": "240",
+        "transaction_volume": "70",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Complete Strategy Package",
+        "agent_actions": "Routes to reviewers based on rules; Sets deadlines with reminders; Provides context and criteria; Consolidates feedback; Identifies conflicts; Tracks approval status; Escalates overdue reviews",
+        "ai_capabilities": "Parallel review routing; Structured feedback collection; Conflict identification; Real-time status tracking; Automated escalation",
+        "automation_output": "Consolidated feedback with approval status and resolved conflicts",
+        "human_touchpoint": "Resolve conflicting feedback; Provide final approval",
+        "handoff_to": "Solution Design Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 14
+      }
+    ]
+  },
+  {
+    "name": "Creative Solution Design",
+    "steps": [
+      {
+        "process_step": "4.1 Creative Solution Design",
+        "process_lane": "",
+        "sub_step": "4.1 Creative Solution Design",
+        "supplier": "Review Orchestration Agent",
+        "input": "All approved strategy components",
+        "systems_used": "Solution Design Agent + Presentation Builder + SAP Funnel + Office Tools",
+        "output": "Complete creative solution blueprint with presentation deck and KPIs",
+        "customer": "Omnichannel Sales",
+        "aht_mins": "20",
+        "e2e_tat_mins": "20",
+        "transaction_volume": "65",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Approved Strategy + Concepts + Digital + IP + Scope",
+        "agent_actions": "Compiles all components; Generates visual blueprint; Creates client-facing summary; Maps to objectives; Generates presentation deck; Includes success metrics",
+        "ai_capabilities": "Instant compilation; Visual blueprint generation; Beautiful presentation creation; Objective mapping; KPI definition",
+        "automation_output": "Complete creative solution blueprint with presentation deck and KPIs",
+        "human_touchpoint": "Review and customize for client presentation",
+        "handoff_to": "Cost Estimation Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 15
+      },
+      {
+        "process_step": "4.2 Production Cost Estimation",
+        "process_lane": "",
+        "sub_step": "4.2 Production Cost Estimation",
+        "supplier": "Solution Design Agent",
+        "input": "Production scope document",
+        "systems_used": "Cost Estimation Agent + Cost Database + Vendor Management System + ML Models",
+        "output": "Detailed cost estimate with 90%+ accuracy and risk-adjusted contingency",
+        "customer": "Finance + Omnichannel Sales",
+        "aht_mins": "10",
+        "e2e_tat_mins": "30",
+        "transaction_volume": "65",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Production Scope + Historical Cost Data + Vendor Pricing",
+        "agent_actions": "Uses ML model for prediction; Analyzes scope complexity; Pulls current vendor pricing; Calculates internal/external costs; Includes contingency; Generates detailed breakdown; Tracks accuracy",
+        "ai_capabilities": "ML-based cost prediction (90%+ accuracy); Real-time vendor pricing; Risk-adjusted contingency; Learning from actuals; Predictable margins",
+        "automation_output": "Detailed cost estimate with 90%+ accuracy and risk-adjusted contingency",
+        "human_touchpoint": "Review estimates for unusual or complex productions",
+        "handoff_to": "Media Cost Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 16
+      },
+      {
+        "process_step": "4.3 Digital/Media Cost Estimation",
+        "process_lane": "",
+        "sub_step": "4.3 Digital/Media Cost Estimation",
+        "supplier": "Cost Estimation Agent",
+        "input": "Digital strategy + budget parameters",
+        "systems_used": "Media Cost Agent + Google Ad Manager + Meta Ads + TikTok Ads + Platform APIs",
+        "output": "Optimized media plan with costs and budget allocation by platform",
+        "customer": "Omnichannel Sales",
+        "aht_mins": "5",
+        "e2e_tat_mins": "15",
+        "transaction_volume": "50",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Platform APIs + Digital Strategy",
+        "agent_actions": "Pulls real-time platform pricing; Calculates reach/frequency; Optimizes media mix; Includes platform fees; Generates budget breakdown; Suggests optimization scenarios",
+        "ai_capabilities": "Real-time pricing integration; Reach/frequency calculation; Budget optimization algorithms; Scenario modeling; Zero manual calculation",
+        "automation_output": "Optimized media plan with costs and budget allocation by platform",
+        "human_touchpoint": "Review for strategic media decisions",
+        "handoff_to": "Performance Prediction Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 17
+      },
+      {
+        "process_step": "4.4 Performance Forecasting",
+        "process_lane": "",
+        "sub_step": "4.4 Performance Forecasting",
+        "supplier": "Media Cost Agent",
+        "input": "Complete solution + budget allocation",
+        "systems_used": "Performance Prediction Agent + ML Prediction Models + Analytics Warehouse",
+        "output": "Performance forecast with confidence intervals and scenario analysis",
+        "customer": "Business Intelligence + Omnichannel Sales",
+        "aht_mins": "10",
+        "e2e_tat_mins": "30",
+        "transaction_volume": "40",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Solution Details + Budget + Historical Performance Data",
+        "agent_actions": "Uses ML to predict KPIs; Analyzes creative quality; Factors seasonality and competition; Generates forecast with confidence intervals; Provides scenario analysis (best/likely/worst)",
+        "ai_capabilities": "ML-based prediction (85%+ accuracy); Probabilistic forecasting; Risk quantification; Scenario analysis; Continuous learning",
+        "automation_output": "Performance forecast with confidence intervals and scenario analysis",
+        "human_touchpoint": "Validate predictions for novel campaign types",
+        "handoff_to": "Pricing Strategy Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 18
+      },
+      {
+        "process_step": "4.5 Financial Modeling & Pricing",
+        "process_lane": "",
+        "sub_step": "4.5 Financial Modeling & Pricing",
+        "supplier": "Performance Prediction Agent",
+        "input": "All cost estimates + client data",
+        "systems_used": "Pricing Strategy Agent + SAP + Pricing Engine + Margin Rules + Client History",
+        "output": "Optimized pricing model with multiple scenarios and profitability analysis",
+        "customer": "Omnichannel Sales + Finance",
+        "aht_mins": "10",
+        "e2e_tat_mins": "30",
+        "transaction_volume": "65",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "All Cost Components + Client Budget + Historical Pricing",
+        "agent_actions": "Consolidates costs; Applies margin targets; Considers client budget and willingness to pay; Analyzes competitive benchmarks; Suggests optimal pricing; Generates scenarios; Calculates profitability",
+        "ai_capabilities": "Margin consistency; Competitive benchmarking; Multi-scenario generation; Profitability optimization; Win probability analysis",
+        "automation_output": "Optimized pricing model with multiple scenarios and profitability analysis",
+        "human_touchpoint": "Approve final pricing strategy",
+        "handoff_to": "Discount Governance Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 19
+      },
+      {
+        "process_step": "4.6 Discount Strategy & Approval",
+        "process_lane": "",
+        "sub_step": "4.6 Discount Strategy & Approval",
+        "supplier": "Pricing Strategy Agent",
+        "input": "Pricing model + discount request",
+        "systems_used": "Discount Governance Agent + Pricing Engine + SAP Funnel + Workflow Platform",
+        "output": "Approved pricing with discount governance and margin protection",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "5",
+        "e2e_tat_mins": "5",
+        "transaction_volume": "65",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Pricing Model + Discount Request + Client Tier Data",
+        "agent_actions": "Applies discount rules by client tier/volume; Auto-approves within limits; Routes requests requiring approval; Analyzes margin impact; Tracks discount patterns; Suggests value adds; Learns optimal strategies",
+        "ai_capabilities": "Automated discount rules; Margin impact analysis; Alternative value suggestions; Pattern learning; Instant auto-approval for 85% of requests",
+        "automation_output": "Approved pricing with discount governance and margin protection",
+        "human_touchpoint": "Approve discounts outside auto-approval thresholds",
+        "handoff_to": "Approval Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 20
+      }
+    ]
+  },
+  {
+    "name": "Sales Manager Approval",
+    "steps": [
+      {
+        "process_step": "5.1 Sales Manager Approval",
+        "process_lane": "",
+        "sub_step": "5.1 Sales Manager Approval",
+        "supplier": "Discount Governance Agent",
+        "input": "Complete proposal package with pricing",
+        "systems_used": "Approval Orchestration Agent + Workflow Platform + Mobile App + SAP Funnel",
+        "output": "Sales manager approval or feedback within SLA",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "10",
+        "e2e_tat_mins": "120",
+        "transaction_volume": "60",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Proposal Package + Approval Rules",
+        "agent_actions": "Auto-routes to sales manager; Provides approval context and metrics; Highlights exceptions/risks; Sets SLA and reminders; Enables mobile approval; Tracks status; Escalates if overdue",
+        "ai_capabilities": "Intelligent routing; Mobile approval; SLA tracking; Automated reminders; Real-time status; 80% faster approvals",
+        "automation_output": "Sales manager approval or feedback within SLA",
+        "human_touchpoint": "Sales manager reviews and approves/rejects",
+        "handoff_to": "Strategy Validation Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 21
+      },
+      {
+        "process_step": "5.2 Strategy Review Approval",
+        "process_lane": "",
+        "sub_step": "5.2 Strategy Review Approval",
+        "supplier": "Approval Orchestration Agent",
+        "input": "Proposal + original strategy framework",
+        "systems_used": "Strategy Validation Agent + Workflow Platform + Strategy Framework + AI Validation",
+        "output": "Strategy approval or feedback on exceptions",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "5",
+        "e2e_tat_mins": "120",
+        "transaction_volume": "70",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Proposal + Strategy Framework",
+        "agent_actions": "Validates solution against strategy; Checks brief alignment; Flags deviations; Auto-approves if fully aligned; Routes exceptions to strategy lead; Consolidates feedback",
+        "ai_capabilities": "Strategy compliance checking; Automated validation; Exception-only routing; 95% auto-approval rate; Consistency enforcement",
+        "automation_output": "Strategy approval or feedback on exceptions",
+        "human_touchpoint": "Review only exceptions and strategic deviations",
+        "handoff_to": "Finance Approval Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 22
+      },
+      {
+        "process_step": "5.3 Finance Approval",
+        "process_lane": "",
+        "sub_step": "5.3 Finance Approval",
+        "supplier": "Strategy Validation Agent",
+        "input": "Pricing model + financial data",
+        "systems_used": "Finance Approval Agent + Workflow Platform + SAP + Margin Rules",
+        "output": "Finance approval or margin optimization suggestions",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "5",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "65",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Pricing Data + Margin Targets + Policy Rules",
+        "agent_actions": "Validates margin against targets; Checks pricing guidelines; Flags profitability risks; Auto-approves deals meeting criteria; Routes exceptions to finance manager; Suggests margin improvements; Tracks patterns",
+        "ai_capabilities": "Margin compliance validation; Auto-approval for 85% of deals; Instant validation; Margin optimization suggestions; Policy enforcement",
+        "automation_output": "Finance approval or margin optimization suggestions",
+        "human_touchpoint": "Approve only deals outside policy",
+        "handoff_to": "Production Feasibility Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 23
+      },
+      {
+        "process_step": "5.4 Creative Feasibility Confirmation",
+        "process_lane": "",
+        "sub_step": "5.4 Creative Feasibility Confirmation",
+        "supplier": "Finance Approval Agent",
+        "input": "Production scope + timeline requirements",
+        "systems_used": "Production Feasibility Agent + Resource Management + Production Planning + Workflow Platform",
+        "output": "Feasibility confirmation or alternative timelines",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "5",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "60",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Production Scope + Resource Availability + Capacity Data",
+        "agent_actions": "Validates scope against capacity; Checks resource availability; Identifies production constraints; Suggests optimizations; Auto-confirms if feasible; Routes constraints to creative director; Proposes alternatives",
+        "ai_capabilities": "Real-time capacity checking; Constraint identification; 90% auto-confirmation; Alternative timeline generation; Resource optimization",
+        "automation_output": "Feasibility confirmation or alternative timelines",
+        "human_touchpoint": "Resolve complex production constraints",
+        "handoff_to": "Strategic Deal Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 24
+      },
+      {
+        "process_step": "5.5 Leadership Approval (High-Value)",
+        "process_lane": "",
+        "sub_step": "5.5 Leadership Approval (High-Value)",
+        "supplier": "Production Feasibility Agent",
+        "input": "High-value proposal package (>threshold)",
+        "systems_used": "Strategic Deal Agent + Workflow Platform + Executive Dashboard + Mobile App",
+        "output": "Leadership approval with conditions or strategic guidance",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "10",
+        "e2e_tat_mins": "240",
+        "transaction_volume": "15",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "High-Value Proposal + Strategic Context",
+        "agent_actions": "Identifies deals requiring leadership approval; Prepares executive summary and key metrics; Highlights strategic importance and risks; Suggests optimal review timing; Routes to appropriate leader; Enables mobile approval; Tracks decisions",
+        "ai_capabilities": "Strategic deal identification; Executive summary generation; Risk highlighting; Mobile-enabled approval; Optimal timing suggestion; 90% faster reviews",
+        "automation_output": "Leadership approval with conditions or strategic guidance",
+        "human_touchpoint": "Leadership reviews strategic deals and provides guidance",
+        "handoff_to": "Feedback Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 25
+      },
+      {
+        "process_step": "5.6 Approval Consolidation & Rework",
+        "process_lane": "",
+        "sub_step": "5.6 Approval Consolidation & Rework",
+        "supplier": "Strategic Deal Agent",
+        "input": "All approval feedback from multiple reviewers",
+        "systems_used": "Feedback Orchestration Agent + Workflow Platform + Collaboration Tools + Version Control",
+        "output": "Consolidated feedback with updated proposal and resolved conflicts",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "20",
+        "e2e_tat_mins": "120",
+        "transaction_volume": "60",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "All Approval Feedback + Proposal Versions",
+        "agent_actions": "Aggregates all feedback; Identifies conflicts; Suggests resolution approaches; Prioritizes by impact; Auto-applies non-conflicting changes; Routes conflicts for resolution; Tracks version changes",
+        "ai_capabilities": "Automated change application; Conflict identification; Impact prioritization; Version control; 80% fewer rework rounds; Complete audit trail",
+        "automation_output": "Consolidated feedback with updated proposal and resolved conflicts",
+        "human_touchpoint": "Resolve conflicting feedback and approve final version",
+        "handoff_to": "Proposal Generation Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 26
+      }
+    ]
+  },
+  {
+    "name": "Proposal Document Creation",
+    "steps": [
+      {
+        "process_step": "6.1 Proposal Document Creation",
+        "process_lane": "",
+        "sub_step": "6.1 Proposal Document Creation",
+        "supplier": "Feedback Orchestration Agent",
+        "input": "All approved content + client data",
+        "systems_used": "Proposal Generation Agent + Proposal Builder + SAP Funnel + Document Automation + Brand Templates",
+        "output": "Professional proposal document in multiple formats (PDF/PPT/Interactive)",
+        "customer": "Client/Agency",
+        "aht_mins": "15",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "60",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Approved Content + CRM Data + Brand Templates",
+        "agent_actions": "Auto-populates template from CRM; Inserts strategy/concepts/visuals; Formats per brand guidelines; Generates executive summary; Includes cost breakdowns and timelines; Creates client customizations; Produces multiple formats",
+        "ai_capabilities": "Auto-population; Brand compliance; Multi-format generation; Client personalization; 95% reduction in creation time; Zero formatting errors",
+        "automation_output": "Professional proposal document in multiple formats (PDF/PPT/Interactive)",
+        "human_touchpoint": "Review for client-specific customization",
+        "handoff_to": "Proposal QA Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 27
+      },
+      {
+        "process_step": "6.2 Proposal Quality Assurance",
+        "process_lane": "",
+        "sub_step": "6.2 Proposal Quality Assurance",
+        "supplier": "Proposal Generation Agent",
+        "input": "Draft proposal document",
+        "systems_used": "Proposal QA Agent + QA Engine + Brand Guidelines + Validation Rules",
+        "output": "QA-approved proposal or detailed error report",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "3",
+        "e2e_tat_mins": "30",
+        "transaction_volume": "60",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Draft Proposal + QA Checklist + Brand Guidelines",
+        "agent_actions": "Runs comprehensive QA checklist; Validates data accuracy (names/dates/numbers); Checks brand compliance; Verifies completeness; Flags inconsistencies or errors; Suggests improvements; Confirms approvals attached",
+        "ai_capabilities": "Comprehensive validation; 99% error detection; Brand guideline compliance; Data accuracy checking; Instant validation; Automated improvements",
+        "automation_output": "QA-approved proposal or detailed error report",
+        "human_touchpoint": "Review flagged issues only",
+        "handoff_to": "Proposal Delivery Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 28
+      },
+      {
+        "process_step": "6.3 Proposal Submission to Client",
+        "process_lane": "",
+        "sub_step": "6.3 Proposal Submission to Client",
+        "supplier": "Proposal QA Agent",
+        "input": "QA-approved proposal + client contacts",
+        "systems_used": "Proposal Delivery Agent + Proposal Portal + Email Tracking + Notification System",
+        "output": "Delivered proposal with engagement tracking activated",
+        "customer": "Client/Agency",
+        "aht_mins": "2",
+        "e2e_tat_mins": "2",
+        "transaction_volume": "60",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Approved Proposal + Client Contact Data",
+        "agent_actions": "Delivers via client's preferred channel; Enables interactive experience; Tracks engagement (opens/time/sections); Sends receipt confirmation; Sets follow-up reminders; Notifies when viewed; Captures questions",
+        "ai_capabilities": "Multi-channel delivery; Engagement tracking; Read receipts; Automated reminders; Real-time notifications; Interactive proposals",
+        "automation_output": "Delivered proposal with engagement tracking activated",
+        "human_touchpoint": "Monitor high-value proposal engagement",
+        "handoff_to": "Client Engagement Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 29
+      },
+      {
+        "process_step": "6.4 Client Review Period Monitoring",
+        "process_lane": "",
+        "sub_step": "6.4 Client Review Period Monitoring",
+        "supplier": "Proposal Delivery Agent",
+        "input": "Proposal engagement data in real-time",
+        "systems_used": "Client Engagement Agent + Proposal Portal + Engagement Analytics + Behavioral AI",
+        "output": "Engagement insights + follow-up recommendations + readiness signals",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "N/A",
+        "e2e_tat_mins": "4320",
+        "transaction_volume": "55",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Proposal Portal Analytics + Client Behavior Data",
+        "agent_actions": "Monitors client engagement; Identifies high-interest sections; Detects internal sharing; Sends helpful content based on behavior; Alerts if no engagement; Identifies readiness-to-buy signals; Suggests optimal follow-up timing",
+        "ai_capabilities": "Behavioral analytics; Engagement pattern detection; Readiness signal identification; Proactive content delivery; 50% faster decision cycle; Optimal timing suggestions",
+        "automation_output": "Engagement insights + follow-up recommendations + readiness signals",
+        "human_touchpoint": "Strategic follow-up based on engagement insights",
+        "handoff_to": "Q&A Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 30
+      },
+      {
+        "process_step": "6.5 Proposal Q&A Management",
+        "process_lane": "",
+        "sub_step": "6.5 Proposal Q&A Management",
+        "supplier": "Client Engagement Agent",
+        "input": "Client questions across channels",
+        "systems_used": "Q&A Orchestration Agent + Q&A Platform + Knowledge Base + Collaboration Tools + ChatGPT",
+        "output": "Comprehensive answers with supporting materials and FAQ generation",
+        "customer": "Client/Agency",
+        "aht_mins": "15",
+        "e2e_tat_mins": "480",
+        "transaction_volume": "55",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Client Questions + Knowledge Base + Expert Network",
+        "agent_actions": "Monitors questions across channels; Routes to appropriate experts; Suggests answers from knowledge base; Learns from past Q&A; Consolidates in one thread; Auto-generates FAQ; Tracks unanswered questions",
+        "ai_capabilities": "80% instant answers from knowledge base; Intelligent routing; Learning system; Multi-expert coordination; FAQ generation; Complete documentation",
+        "automation_output": "Comprehensive answers with supporting materials and FAQ generation",
+        "human_touchpoint": "Answer complex strategic questions requiring human judgment",
+        "handoff_to": "Revision Management Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 31
+      },
+      {
+        "process_step": "6.6 Proposal Revisions",
+        "process_lane": "",
+        "sub_step": "6.6 Proposal Revisions",
+        "supplier": "Q&A Orchestration Agent",
+        "input": "Client feedback + change requests",
+        "systems_used": "Revision Management Agent + Version Control + Change Impact Analysis + Workflow Platform",
+        "output": "Updated proposal with impact analysis and change summary",
+        "customer": "Client/Agency",
+        "aht_mins": "30",
+        "e2e_tat_mins": "720",
+        "transaction_volume": "40",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Change Requests + Current Proposal + Impact Models",
+        "agent_actions": "Analyzes revision requests; Calculates cost/timeline impacts; Flags scope creep; Suggests margin-protecting alternatives; Auto-applies minor changes; Routes significant changes for approval; Tracks versions; Generates change summary",
+        "ai_capabilities": "Automated impact analysis; Scope creep prevention; Alternative suggestions; 80% faster revisions; Change tracking; Clear audit trail",
+        "automation_output": "Updated proposal with impact analysis and change summary",
+        "human_touchpoint": "Approve scope changes and repricing decisions",
+        "handoff_to": "Presentation Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 32
+      },
+      {
+        "process_step": "6.7 Presentation Preparation",
+        "process_lane": "",
+        "sub_step": "6.7 Presentation Preparation",
+        "supplier": "Revision Management Agent",
+        "input": "Finalized proposal + client insights",
+        "systems_used": "Presentation Orchestration Agent + Presentation Builder + Collaboration Platform + Calendar",
+        "output": "Presentation deck + speaker notes + rehearsal scheduled + team aligned",
+        "customer": "Presentation Team",
+        "aht_mins": "20",
+        "e2e_tat_mins": "120",
+        "transaction_volume": "50",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Final Proposal + Client Intelligence + Team Availability",
+        "agent_actions": "Generates presentation from proposal; Adapts to presentation format; Creates speaker notes; Suggests flow; Identifies anticipated questions; Prepares response materials; Schedules rehearsal; Sends pre-read",
+        "ai_capabilities": "Auto-deck generation; Speaker note creation; Question anticipation; 90% prep time reduction; Team coordination; Professional formatting",
+        "automation_output": "Presentation deck + speaker notes + rehearsal scheduled + team aligned",
+        "human_touchpoint": "Rehearse and customize presentation approach",
+        "handoff_to": "Presentation Intelligence Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 33
+      },
+      {
+        "process_step": "6.8 Client Presentation Delivery",
+        "process_lane": "",
+        "sub_step": "6.8 Client Presentation Delivery",
+        "supplier": "Presentation Orchestration Agent",
+        "input": "Presentation deck + live client meeting",
+        "systems_used": "Presentation Intelligence Agent + Video Conferencing AI + Real-time Transcription + Sentiment Analysis",
+        "output": "Meeting transcript + summary + action items + engagement insights + sentiment analysis",
+        "customer": "Client/Agency",
+        "aht_mins": "90",
+        "e2e_tat_mins": "90",
+        "transaction_volume": "50",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Live Presentation + Video/Audio Feed",
+        "agent_actions": "Provides real-time talking points; Monitors client engagement; Detects reactions and sentiment; Suggests content emphasis; Captures questions and action items; Transcribes meeting; Generates summary; Identifies next steps",
+        "ai_capabilities": "Real-time sentiment detection; Engagement monitoring; Automatic transcription; Action item capture; Meeting summary generation; Insight extraction",
+        "automation_output": "Meeting transcript + summary + action items + engagement insights + sentiment analysis",
+        "human_touchpoint": "Deliver presentation with AI assistance and human connection",
+        "handoff_to": "Negotiation Intelligence Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 34
+      },
+      {
+        "process_step": "6.9 Negotiation Support",
+        "process_lane": "",
+        "sub_step": "6.9 Negotiation Support",
+        "supplier": "Presentation Intelligence Agent",
+        "input": "Client negotiation requests + constraints",
+        "systems_used": "Negotiation Intelligence Agent + Pricing Engine + Client History + Real-time Calculator + Negotiation Database",
+        "output": "Negotiation strategy + scenario analysis + recommendations + walk-away thresholds",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "180",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "45",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Human-in-the-Loop",
+        "input_source": "Client Requests + Historical Negotiations + Margin Rules",
+        "agent_actions": "Analyzes client negotiation patterns; Suggests strategies; Calculates scenarios in real-time; Provides walk-away thresholds; Suggests value adds vs discounts; Tracks negotiation history; Learns winning tactics; Alerts on profitability",
+        "ai_capabilities": "Pattern analysis; Real-time scenario modeling; Win probability increase 25%; Margin protection; Learning system; Data-driven recommendations",
+        "automation_output": "Negotiation strategy + scenario analysis + recommendations + walk-away thresholds",
+        "human_touchpoint": "Lead negotiation with AI-powered recommendations and strategic judgment",
+        "handoff_to": "Deal Structuring Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 35
+      },
+      {
+        "process_step": "6.10 Deal Finalization & Structuring",
+        "process_lane": "",
+        "sub_step": "6.10 Deal Finalization & Structuring",
+        "supplier": "Negotiation Intelligence Agent",
+        "input": "Negotiated agreement + all terms",
+        "systems_used": "Deal Structuring Agent + SAP Funnel + Document Generator + Workflow Platform",
+        "output": "Final deal terms document + delivery brief + audit trail",
+        "customer": "Finance + Legal + Creative Labs",
+        "aht_mins": "10",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "40",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Agreed Terms + Negotiation Outcomes",
+        "agent_actions": "Consolidates agreed terms; Generates deal summary; Validates against approval conditions; Flags deviations requiring re-approval; Structures payment terms; Defines deliverables and milestones; Creates delivery brief; Logs in CRM",
+        "ai_capabilities": "Complete documentation; Deviation detection; Auto-populated delivery brief; 95% error reduction; Complete audit trail; Compliance checking",
+        "automation_output": "Final deal terms document + delivery brief + audit trail",
+        "human_touchpoint": "Review and confirm final terms before contract generation",
+        "handoff_to": "Contract Generation Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 36
+      }
+    ]
+  },
+  {
+    "name": "Contract Preparation",
+    "steps": [
+      {
+        "process_step": "7.1 Contract Preparation",
+        "process_lane": "",
+        "sub_step": "7.1 Contract Preparation",
+        "supplier": "Deal Structuring Agent",
+        "input": "Final deal terms document",
+        "systems_used": "Contract Generation Agent + DocuSign + Contract Database + SAP + Document Automation",
+        "output": "Contract + IO ready for signature with all attachments",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "15",
+        "e2e_tat_mins": "240",
+        "transaction_volume": "40",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Deal Terms + Contract Templates + Legal Requirements",
+        "agent_actions": "Selects appropriate template; Auto-populates all terms; Includes negotiated changes; Validates legal compliance; Generates insertion orders; Attaches supporting documents; Routes to legal only if non-standard; Prepares for e-signature",
+        "ai_capabilities": "Template selection; Auto-population; Legal compliance checking; 80% require no legal review; 90% faster generation; Zero errors",
+        "automation_output": "Contract + IO ready for signature with all attachments",
+        "human_touchpoint": "Legal reviews only non-standard or high-risk contracts",
+        "handoff_to": "Signature Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 37
+      },
+      {
+        "process_step": "7.2 Contract Execution & Signature",
+        "process_lane": "",
+        "sub_step": "7.2 Contract Execution & Signature",
+        "supplier": "Contract Generation Agent",
+        "input": "Final contract + IO + signatory list",
+        "systems_used": "Signature Orchestration Agent + DocuSign + Notification System + Workflow Platform",
+        "output": "Fully executed contract with all signatures",
+        "customer": "Finance + Creative Labs + Ad Ops",
+        "aht_mins": "5",
+        "e2e_tat_mins": "720",
+        "transaction_volume": "38",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Contract Package + Signatory Details + Signing Sequence",
+        "agent_actions": "Sends via DocuSign; Routes to signatories in sequence; Monitors signature status; Sends automated reminders; Enables mobile signing; Alerts if stalled; Escalates overdue; Confirms when fully executed",
+        "ai_capabilities": "Sequential routing; Automated reminders; 80% signature time reduction; Mobile-enabled; Real-time status tracking; Escalation management",
+        "automation_output": "Fully executed contract with all signatures",
+        "human_touchpoint": "Intervene only if signatures stalled >5 days",
+        "handoff_to": "Handoff Orchestration Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 38
+      },
+      {
+        "process_step": "7.3 Deal Closure & Delivery Handoff",
+        "process_lane": "",
+        "sub_step": "7.3 Deal Closure & Delivery Handoff",
+        "supplier": "Signature Orchestration Agent",
+        "input": "Signed contract + all project materials",
+        "systems_used": "Handoff Orchestration Agent + SAP Funnel + Creative Management System + DAM + Collaboration Platform + Calendar",
+        "output": "Complete delivery package + project setup + kickoff scheduled + zero information loss",
+        "customer": "Creative Labs + Ad Ops + Campaign Success",
+        "aht_mins": "10",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "38",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully Automated",
+        "input_source": "Signed Contract + All Project Assets + Client Intelligence",
+        "agent_actions": "Closes opportunity in CRM (won); Generates comprehensive delivery brief (strategy/creative/scope/budget/contacts); Creates project in management system; Assigns delivery team; Schedules kickoff; Transfers documents; Sets up tracking",
+        "ai_capabilities": "Perfect handoff; Zero information loss; Instant project setup; Complete context transfer; Team notification; Automated tracking setup; All documents organized",
+        "automation_output": "Complete delivery package + project setup + kickoff scheduled + zero information loss",
+        "human_touchpoint": "Attend delivery kickoff and ensure smooth transition",
+        "handoff_to": "Creative Production Team (Process 3B)",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 39
+      }
+    ]
+  }
+];
+    let currentProcessIndex = -1;
+
+    // Load saved data from localStorage
+    function loadSavedData() {
+      const saved = localStorage.getItem('mediacorp_sipoc_processes_creativebuypt1_v2');
+      if (saved) {
+        try {
+          const savedData = JSON.parse(saved);
+          // Merge saved data with current data to preserve automation fields
+          processesData = processesData.map((process, index) => {
+            const savedProcess = savedData[index] || {};
+            return {
+              ...process,  // Keep all original fields including automation
+              ...savedProcess,  // Override with saved edits
+              // Ensure automation fields are never overwritten by old saves
+              autonomy_level: process.autonomy_level,
+              input_source: process.input_source,
+              agent_actions: process.agent_actions,
+              ai_capabilities: process.ai_capabilities,
+              automation_output: process.automation_output,
+              human_touchpoint: process.human_touchpoint,
+              handoff_to: process.handoff_to,
+              // But keep the automation_selected flag from saved data
+              automation_selected: savedProcess.automation_selected || false
+            };
+          });
+          console.log('Loaded saved data from localStorage (v2)');
+        } catch (e) {
+          console.error('Error loading saved data:', e);
+        }
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('mediacorp_sipoc_processes_creativebuypt1_v2', JSON.stringify(processesData));
+      showSaveIndicator();
+      updateStatistics();
+    }
+
+    // Show save indicator
+    function showSaveIndicator() {
+      const indicator = document.getElementById('saveIndicator');
+      indicator.classList.add('show');
+      setTimeout(() => {
+        indicator.classList.remove('show');
+      }, 2000);
+    }
+
+    // Update statistics (placeholder for future enhancements)
+    function updateStatistics() {
+      // Statistics are now static in HTML
+      // This function is kept for future dynamic updates if needed
+    }
+
+    // Switch tabs
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+
+      // Show selected tab
+      if (tabName === 'bpmn') {
+        document.getElementById('bpmnTab').classList.add('active');
+        document.querySelectorAll('.tab')[0].classList.add('active');
+      } else if (tabName === 'sipoc') {
+        document.getElementById('sipocTab').classList.add('active');
+        document.querySelectorAll('.tab')[1].classList.add('active');
+      }
+    }
+
+    // Update automation selection
+    function updateAutomationSelection() {
+      if (currentProcessIndex === -1) return;
+      
+      const checked = document.getElementById('automationSelected').checked;
+      processesData[currentProcessIndex].automation_selected = checked;
+      
+      saveData();
+    }
+
+    // Update automation field
+    function updateAutomationField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementId = 'auto' + fieldName.split('_').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1)
+      ).join('');
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Update generic field (for pain_points and additional_comments)
+    function updateField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementMap = {
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      const elementId = elementMap[fieldName];
+      if (!elementId) return;
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Mark field as edited
+    function markFieldAsEdited(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const process = processesData[currentProcessIndex];
+      if (!process.edited_fields) {
+        process.edited_fields = [];
+      }
+      
+      if (!process.edited_fields.includes(fieldName)) {
+        process.edited_fields.push(fieldName);
+      }
+    }
+
+    // Apply edited field styling
+    function applyEditedFieldStyling(process) {
+      if (!process.edited_fields || process.edited_fields.length === 0) return;
+      
+      // Map field names to element IDs
+      const fieldElementMap = {
+        'autonomy_level': 'autoAutonomyLevel',
+        'input_source': 'autoInputSource',
+        'agent_actions': 'autoAgentActions',
+        'ai_capabilities': 'autoAICapabilities',
+        'automation_output': 'autoOutput',
+        'human_touchpoint': 'autoHumanTouchpoint',
+        'handoff_to': 'autoHandoffTo',
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      // Apply styling to edited fields
+      process.edited_fields.forEach(fieldName => {
+        const elementId = fieldElementMap[fieldName];
+        if (elementId) {
+          const element = document.getElementById(elementId);
+          if (element) {
+            element.classList.add('field-edited');
+          }
+        }
+      });
+    }
+
+    // Render SIPOC table
+    function renderTable() {
+      const tbody = document.getElementById('processTableBody');
+      tbody.innerHTML = '';
+
+      processesData.forEach((process, index) => {
+        const row = document.createElement('tr');
+        
+        const stepCell = document.createElement('td');
+        stepCell.innerHTML = `
+          <div class="process-step" onclick="openModal(${index})">
+            ${process.process_step}
+          </div>
+          <div class="sub-step">${process.sub_step}</div>
+        `;
+        
+        const supplierCell = document.createElement('td');
+        supplierCell.innerHTML = formatListItems(process.supplier);
+        
+        const inputCell = document.createElement('td');
+        inputCell.innerHTML = formatListItems(process.input);
+        
+        const systemsCell = document.createElement('td');
+        systemsCell.innerHTML = formatListItems(process.systems_used);
+        
+        const outputCell = document.createElement('td');
+        outputCell.innerHTML = formatListItems(process.output);
+        
+        const customerCell = document.createElement('td');
+        customerCell.innerHTML = formatListItems(process.customer);
+        
+        row.appendChild(stepCell);
+        row.appendChild(supplierCell);
+        row.appendChild(inputCell);
+        row.appendChild(systemsCell);
+        row.appendChild(outputCell);
+        row.appendChild(customerCell);
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    // Render BPMN flow
+    function renderBPMN() {
+      const canvas = document.getElementById('bpmnCanvas');
+      canvas.innerHTML = '';
+
+      // Group processes by lane
+      const laneGroups = {};
+      processesData.forEach((process, index) => {
+        const match = process.process_step.match(/^(\d+)\./);
+        if (match) {
+          const laneId = match[1];
+          if (!laneGroups[laneId]) {
+            laneGroups[laneId] = [];
+          }
+          laneGroups[laneId].push({ process, index });
+        }
+      });
+
+      // Render each lane (sort numerically)
+      Object.keys(laneGroups).sort((a, b) => parseInt(a) - parseInt(b)).forEach(laneId => {
+        const lane = document.createElement('div');
+        lane.className = 'lane';
+
+        const laneHeader = document.createElement('div');
+        laneHeader.className = 'lane-header';
+        laneHeader.textContent = getLaneName(laneId);
+
+        const laneContent = document.createElement('div');
+        laneContent.className = 'lane-content';
+
+        // Add start event for first lane
+        if (laneId === '1') {
+          const startEvent = document.createElement('div');
+          startEvent.className = 'event-circle';
+          startEvent.innerHTML = '▶';
+          startEvent.title = 'Start';
+          laneContent.appendChild(startEvent);
+        }
+
+        // Add steps
+        laneGroups[laneId].forEach((item, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('div');
+            arrow.className = 'bpmn-arrow';
+            arrow.innerHTML = '→';
+            laneContent.appendChild(arrow);
+          }
+
+          const step = document.createElement('div');
+          step.className = 'bpmn-step';
+          step.onclick = () => openModal(item.index);
+          step.innerHTML = `
+            <div class="bpmn-step-id">${item.process.process_step.split('_')[0]}</div>
+            <div class="bpmn-step-name">${item.process.process_step.split('_').slice(1).join(' ')}</div>
+          `;
+          laneContent.appendChild(step);
+        });
+
+        // Add end event for last lane
+        const sortedLanes = Object.keys(laneGroups).sort();
+        if (laneId === sortedLanes[sortedLanes.length - 1]) {
+          const arrow = document.createElement('div');
+          arrow.className = 'bpmn-arrow';
+          arrow.innerHTML = '→';
+          laneContent.appendChild(arrow);
+
+          const endEvent = document.createElement('div');
+          endEvent.className = 'event-circle event-end';
+          endEvent.innerHTML = '⬤';
+          endEvent.title = 'End';
+          laneContent.appendChild(endEvent);
+        }
+
+        lane.appendChild(laneHeader);
+        lane.appendChild(laneContent);
+        canvas.appendChild(lane);
+      });
+    }
+
+    // Get lane name
+    function getLaneName(laneId) {
+      // Find lane name from lanesData array
+      const lane = lanesData.find(l => {
+        // Check if any step in this lane matches the laneId
+        return l.steps && l.steps.some(step => {
+          const match = step.process_step.match(/^(\d+)\./);
+          return match && match[1] === laneId;
+        });
+      });
+      return lane ? lane.name : `Lane ${laneId}`;
+    }
+
+    // Format list items
+    function formatListItems(text) {
+      if (!text) return '<div class="list-items">-</div>';
+      
+      const items = text.split('|').map(item => item.trim()).filter(item => item);
+      if (items.length === 0) return '<div class="list-items">-</div>';
+      
+      return '<div class="list-items">' + 
+             items.map(item => `<div>${item}</div>`).join('') + 
+             '</div>';
+    }
+
+    // Open modal
+    function openModal(index) {
+      currentProcessIndex = index;
+      const process = processesData[index];
+      
+      document.getElementById('modalTitle').textContent = process.process_step;
+      document.getElementById('modalSubStep').textContent = process.sub_step;
+      
+      // Populate Current Process tab
+      document.getElementById('modalSubStepInput').value = process.sub_step || '';
+      document.getElementById('modalSupplierInput').value = process.supplier || '';
+      document.getElementById('modalInputInput').value = process.input || '';
+      document.getElementById('modalSystemsInput').value = process.systems_used || '';
+      document.getElementById('modalOutputInput').value = process.output || '';
+      document.getElementById('modalCustomerInput').value = process.customer || '';
+      document.getElementById('modalAHT').value = process.aht_mins || '';
+      document.getElementById('modalTAT').value = process.e2e_tat_mins || '';
+      document.getElementById('modalVolume').value = process.transaction_volume || '';
+      document.getElementById('modalPainPoints').value = process.pain_points || '';
+      document.getElementById('modalAdditionalComments').value = process.additional_comments || '';
+      
+      // Populate Automation Opportunities tab (now editable)
+      document.getElementById('automationSelected').checked = process.automation_selected || false;
+      document.getElementById('autoAutonomyLevel').value = process.autonomy_level || '';
+      document.getElementById('autoInputSource').value = process.input_source || '';
+      document.getElementById('autoAgentActions').value = process.agent_actions || '';
+      document.getElementById('autoAICapabilities').value = process.ai_capabilities || '';
+      document.getElementById('autoOutput').value = process.automation_output || '';
+      document.getElementById('autoHumanTouchpoint').value = process.human_touchpoint || '';
+      document.getElementById('autoHandoffTo').value = process.handoff_to || '';
+      
+      // Apply edited field styling
+      applyEditedFieldStyling(process);
+      
+      // Set autonomy badge
+      const badge = document.getElementById('autonomyBadge');
+      const autonomyLevel = process.autonomy_level || '';
+      if (autonomyLevel.includes('Fully')) {
+        badge.textContent = 'Fully Autonomous';
+        badge.className = 'autonomy-badge autonomy-fully';
+      } else if (autonomyLevel.includes('Semi')) {
+        badge.textContent = 'Semi Autonomous';
+        badge.className = 'autonomy-badge autonomy-semi';
+      } else {
+        badge.textContent = autonomyLevel || 'Not specified';
+        badge.className = 'autonomy-badge';
+      }
+      
+      document.getElementById('processModal').style.display = 'block';
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('processModal').style.display = 'none';
+      currentProcessIndex = -1;
+    }
+
+    // Update SIPOC field
+    function updateSIPOCField(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'sub_step') {
+        value = document.getElementById('modalSubStepInput').value;
+        // Update the modal subtitle
+        document.getElementById('modalSubStep').textContent = value;
+      } else if (field === 'supplier') {
+        value = document.getElementById('modalSupplierInput').value;
+      } else if (field === 'input') {
+        value = document.getElementById('modalInputInput').value;
+      } else if (field === 'systems_used') {
+        value = document.getElementById('modalSystemsInput').value;
+      } else if (field === 'output') {
+        value = document.getElementById('modalOutputInput').value;
+      } else if (field === 'customer') {
+        value = document.getElementById('modalCustomerInput').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+      renderTable(); // Refresh the table to show updated values
+    }
+
+    // Update metric
+    function updateMetric(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'aht_mins') {
+        value = document.getElementById('modalAHT').value;
+      } else if (field === 'e2e_tat_mins') {
+        value = document.getElementById('modalTAT').value;
+      } else if (field === 'transaction_volume') {
+        value = document.getElementById('modalVolume').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+    }
+
+    // Update pain points
+    function updatePainPoints() {
+      if (currentProcessIndex === -1) return;
+      
+      const painPoints = document.getElementById('modalPainPoints').value;
+      processesData[currentProcessIndex].pain_points = painPoints;
+      saveData();
+    }
+
+    // Save and close
+    function saveAndClose() {
+      saveData();
+      closeModal();
+    }
+
+    // Export data
+    function exportData() {
+      const dataStr = JSON.stringify(processesData, null, 2);
+      const dataBlob = new Blob([dataStr], {type: 'application/json'});
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mediacorp_sipoc_workflow_data.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Reset all data
+    function resetAllData() {
+      if (confirm('Are you sure you want to reset all data to original values? This will clear all edits and pain points.')) {
+        localStorage.removeItem('mediacorp_sipoc_processes');
+        location.reload();
+      }
+    }
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+      const modal = document.getElementById('processModal');
+      if (event.target == modal) {
+        closeModal();
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Initialize
+    loadSavedData();
+    renderTable();
+    renderBPMN();
+    updateStatistics();
+  </script>
+</body>
+</html>

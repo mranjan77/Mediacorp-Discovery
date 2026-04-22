@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="version" content="2.4.0">
+<meta name="last-updated" content="2026-04-18">
+<title>Mediacorp SIPOC Process Workflow - Lead Generation to Brief Intake (v2.4.0)</title>
+<!--
+  Version: 2.4.0
+  Last Updated: 2026-04-18
+  Changes:
+  - v2.4.0: Automation Opportunities now uses detail-grid/detail-label/detail-input classes (exact match with Process Information)
+  - v2.3.0: Improved Automation Opportunities layout - converted from table to grid matching Process Information style
+  - v2.2.0: Removed modal tabs, merged into single scrollable view
+  - v2.1.0: Fixed JavaScript syntax errors, balanced braces, proper function closures
+-->
+
+<style>
+  :root {
+    --mediacorp-red: #E31E24;
+    --mediacorp-orange: #FF6B35;
+    --mediacorp-dark: #1a1a1a;
+    --mediacorp-gray: #6c757d;
+    --mediacorp-light: #f8f9fa;
+    --mediacorp-red-light: #ff4d52;
+    --mediacorp-red-dark: #b81519;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, var(--mediacorp-dark) 0%, var(--mediacorp-red-dark) 100%);
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-logo {
+    position: absolute;
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .header-logo.left {
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-logo.right {
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-content {
+    text-align: center;
+    flex: 1;
+  }
+
+  h1 {
+    font-size: 2.2em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .subtitle {
+    font-size: 1em;
+    opacity: 0.9;
+  }
+
+  .tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 3px solid var(--mediacorp-red);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 15px 30px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .tab:last-child {
+    border-right: none;
+  }
+
+  .tab:hover {
+    background: #dee2e6;
+  }
+
+  .tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 3px solid var(--mediacorp-red);
+    margin-bottom: -3px;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .controls {
+    background: #f8f9fa;
+    padding: 15px 30px;
+    border-bottom: 2px solid #e9ecef;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .controls button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background: var(--mediacorp-red);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+
+  .controls button:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px 30px;
+    background: #f8f9fa;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .stat-value {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+  }
+
+  .stat-label {
+    color: #6c757d;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+
+  /* SIPOC Table Styles */
+  .workflow-container {
+    padding: 30px;
+    overflow-x: auto;
+  }
+
+  .sipoc-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .sipoc-table th {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sipoc-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: top;
+    font-size: 13px;
+  }
+
+  .sipoc-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sipoc-table tr:hover {
+    background: #f8f9fa;
+  }
+
+  .process-step {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .process-step:hover {
+    color: var(--mediacorp-red-dark);
+    text-decoration: underline;
+  }
+
+  .sub-step {
+    color: #6c757d;
+    font-size: 12px;
+    margin-top: 5px;
+  }
+
+  .list-items {
+    color: #495057;
+    line-height: 1.6;
+  }
+
+  .list-items div {
+    margin: 3px 0;
+    padding-left: 15px;
+    position: relative;
+  }
+
+  .list-items div:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--mediacorp-red);
+    font-weight: bold;
+  }
+
+  /* BPMN Styles */
+  .bpmn-container {
+    padding: 30px;
+    overflow-x: auto;
+    background: white;
+  }
+
+  .bpmn-canvas {
+    position: relative;
+    min-height: 800px;
+    margin: 0 auto;
+  }
+
+  .lane {
+    display: flex;
+    border-bottom: 2px solid #e9ecef;
+    min-height: 120px;
+  }
+
+  .lane:last-child {
+    border-bottom: none;
+  }
+
+  .lane-header {
+    width: 150px;
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    border-right: 3px solid var(--mediacorp-red);
+  }
+
+  .lane-content {
+    flex: 1;
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    align-items: center;
+    overflow-x: auto;
+  }
+
+  .bpmn-step {
+    min-width: 180px;
+    background: white;
+    border: 2px solid var(--mediacorp-red);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(227, 30, 36, 0.2);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .bpmn-step:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(227, 30, 36, 0.3);
+    border-color: var(--mediacorp-orange);
+  }
+
+  .bpmn-step-id {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 5px;
+  }
+
+  .bpmn-step-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mediacorp-dark);
+  }
+
+  .bpmn-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--mediacorp-red);
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .event-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--mediacorp-red);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .event-end {
+    border-width: 4px;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    animation: fadeIn 0.3s;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-content {
+    background: white;
+    margin: 2% auto;
+    padding: 0;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 1000px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 15px 15px 0 0;
+    position: relative;
+  }
+
+  .modal-header h2 {
+    font-size: 1.5em;
+    margin-bottom: 5px;
+  }
+
+  .modal-header .sub-step {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+  }
+
+  .close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    line-height: 1;
+  }
+
+  .close:hover {
+    transform: scale(1.2);
+  /* Modal Tabs */
+  .modal-tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  .modal-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .modal-tab:last-child {
+    border-right: none;
+  }
+
+  .modal-tab:hover {
+    background: #dee2e6;
+  }
+
+  .modal-tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 2px solid var(--mediacorp-red);
+    margin-bottom: -2px;
+  }
+
+  .modal-tab-content {
+    display: none;
+  }
+
+  .modal-tab-content.active {
+    display: block;
+  }
+
+  /* Automation Opportunity Styles */
+  .automation-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #fff5f5;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .automation-checkbox {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: var(--mediacorp-red);
+  }
+
+  .automation-header label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    cursor: pointer;
+  }
+
+  .autonomy-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .autonomy-fully {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .autonomy-semi {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .automation-field {
+    margin-bottom: 20px;
+  }
+
+  .automation-field-label {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .automation-field-value {
+    background: #f9fafb;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border-left: 3px solid var(--mediacorp-red);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #374151;
+  }
+
+  /* Automation Grid Styles - Matching Process Information Layout */
+  .automation-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 15px;
+  }
+
+  .automation-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 8px;
+  }
+
+  .auto-field-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .auto-field-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .auto-field-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .auto-field-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  /* Edited Field Indicator */
+  .field-edited {
+    border-color: #10b981 !important;
+    background: #f0fdf4;
+  }
+
+  .field-edited-badge {
+    display: inline-block;
+    background: #10b981;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 8px;
+    text-transform: uppercase;
+  }
+
+  }
+
+  .modal-body {
+    padding: 30px;
+  }
+
+  .modal-section {
+    margin-bottom: 25px;
+  }
+
+  .modal-section h3 {
+    color: var(--mediacorp-red);
+    margin-bottom: 15px;
+    font-size: 1.1em;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 8px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+  }
+
+  .detail-value {
+    color: #6b7280;
+  }
+
+  .detail-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .detail-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .detail-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .detail-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: #fff5f5;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .metric-input {
+    width: 100%;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+    border: 2px solid transparent;
+    background: transparent;
+    padding: 5px;
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
+
+  .metric-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .metric-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+  }
+
+  .pain-points-section {
+    margin-top: 20px;
+  }
+
+  .pain-points-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .pain-points-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .pain-points-textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  .modal-footer {
+    padding: 20px 30px;
+    background: #f9fafb;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    background: var(--mediacorp-red);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .btn-secondary {
+    background: #e9ecef;
+    color: #495057;
+  }
+
+  .btn-secondary:hover {
+    background: #dee2e6;
+  }
+
+  .save-indicator {
+    display: none;
+    color: #10b981;
+    font-size: 14px;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .save-indicator.show {
+    display: flex;
+  }
+
+  @media print {
+    body {
+      background: white;
+      padding: 0;
+    }
+    .controls, .modal, .tabs {
+      display: none !important;
+    }
+    .container {
+      box-shadow: none;
+    }
+    .tab-content {
+      display: block !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="mediacorp.png" alt="Mediacorp Logo" class="header-logo left" onerror="this.style.display='none'">
+      <div class="header-content">
+        <h1>Mediacorp Process Workflow <span style="font-size: 0.5em; color: #6c757d; font-weight: normal;">v2.4.0</span></h1>
+        <p class="subtitle">CreativeBuyPt2 - Interactive SIPOC & BPMN Process Documentation</p>
+      </div>
+      <img src="IBM.png" alt="IBM Logo" class="header-logo right" onerror="this.style.display='none'">
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('bpmn')">🔄 BPMN Process Flow</button>
+      <button class="tab" onclick="switchTab('sipoc')">📊 SIPOC Table View</button>
+    </div>
+
+    <div class="controls">
+      <button onclick="exportData()">💾 Export Data</button>
+      <button onclick="window.print()">🖨️ Print</button>
+      <button onclick="resetAllData()">↺ Reset All Data</button>
+      <div class="save-indicator" id="saveIndicator">
+        <span>✓</span>
+        <span>Changes saved</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card" style="border-left: 4px solid var(--mediacorp-red);">
+        <div class="stat-label" style="margin-bottom: 10px; font-size: 16px; font-weight: 600; color: var(--mediacorp-red);">Process Description</div>
+        <div style="color: #374151; font-size: 14px; line-height: 1.6;">
+          This workflow documents the end-to-end lead generation to brief intake process, covering lead capture, prospecting, marketing campaigns, research intelligence, qualification, assignment, and brief management activities. The process ensures systematic handling of leads from initial contact through to project brief submission.
+        </div>
+      </div>
+    </div>
+
+    <!-- BPMN Tab Content -->
+    <div id="bpmnTab" class="tab-content active">
+      <div class="bpmn-container">
+        <div class="bpmn-canvas" id="bpmnCanvas">
+          <!-- Will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SIPOC Tab Content -->
+    <div id="sipocTab" class="tab-content">
+      <div class="workflow-container">
+        <table class="sipoc-table">
+          <thead>
+            <tr>
+              <th style="width: 15%;">Process Step</th>
+              <th style="width: 15%;">Supplier</th>
+              <th style="width: 15%;">Input</th>
+              <th style="width: 15%;">Systems Used</th>
+              <th style="width: 20%;">Output</th>
+              <th style="width: 20%;">Customer</th>
+            </tr>
+          </thead>
+          <tbody id="processTableBody">
+            <!-- Will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="processModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">Process Details</h2>
+        <div class="sub-step" id="modalSubStep"></div>
+      </div>
+      
+      <!-- Modal Content (Single View) -->
+      <div class="modal-body">
+          <div class="modal-section">
+            <h3>📋 Process Information (Editable)</h3>
+          <div class="detail-grid">
+            <div class="detail-label">Sub-Step:</div>
+            <input type="text" class="detail-input" id="modalSubStepInput"
+                   onchange="updateSIPOCField('sub_step')"
+                   placeholder="Enter sub-step description">
+            
+            <div class="detail-label">Supplier:</div>
+            <textarea class="detail-textarea" id="modalSupplierInput"
+                      onchange="updateSIPOCField('supplier')"
+                      placeholder="Enter suppliers (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Input:</div>
+            <textarea class="detail-textarea" id="modalInputInput"
+                      onchange="updateSIPOCField('input')"
+                      placeholder="Enter inputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Systems Used:</div>
+            <textarea class="detail-textarea" id="modalSystemsInput"
+                      onchange="updateSIPOCField('systems_used')"
+                      placeholder="Enter systems (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Output:</div>
+            <textarea class="detail-textarea" id="modalOutputInput"
+                      onchange="updateSIPOCField('output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Customer:</div>
+            <textarea class="detail-textarea" id="modalCustomerInput"
+                      onchange="updateSIPOCField('customer')"
+                      placeholder="Enter customers (use | to separate multiple)"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3>📊 Performance Metrics (Editable)</h3>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">AHT (mins)</div>
+              <input type="number" class="metric-input" id="modalAHT" 
+                     onchange="updateMetric('aht_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">E2E TAT (mins)</div>
+              <input type="number" class="metric-input" id="modalTAT" 
+                     onchange="updateMetric('e2e_tat_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Monthly Volume</div>
+              <input type="number" class="metric-input" id="modalVolume" 
+                     onchange="updateMetric('transaction_volume')" 
+                     placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>⚠️ Pain Points & Issues</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalPainPoints"
+                    onchange="updateField('pain_points')"
+                    placeholder="Enter any pain points, bottlenecks, or issues related to this process step...&#10;&#10;Examples:&#10;- Manual data entry causing delays&#10;- System integration issues&#10;- High error rate&#10;- Resource constraints"></textarea>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>💬 Additional Comments</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalAdditionalComments"
+                    onchange="updateField('additional_comments')"
+                    placeholder="Enter any additional comments, observations, or notes about this process step..."></textarea>
+        </div>
+
+        <!-- Automation Opportunities Section -->
+        <div class="modal-section">
+          <h3>🤖 Automation Opportunities</h3>
+          <div class="automation-header">
+            <input type="checkbox" class="automation-checkbox" id="automationSelected" onchange="updateAutomationSelection()">
+            <label for="automationSelected">Select this process for automation</label>
+            <span class="autonomy-badge" id="autonomyBadge"></span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-label">🎯 Autonomy Level:</div>
+            <input type="text" class="detail-input" id="autoAutonomyLevel"
+                   onchange="updateAutomationField('autonomy_level')"
+                   placeholder="e.g., Fully_Autonomous, Semi_Autonomous">
+            
+            <div class="detail-label">📥 Input Source:</div>
+            <textarea class="detail-textarea" id="autoInputSource"
+                      onchange="updateAutomationField('input_source')"
+                      placeholder="Enter input sources (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">⚙️ Agent Actions:</div>
+            <textarea class="detail-textarea" id="autoAgentActions"
+                      onchange="updateAutomationField('agent_actions')"
+                      placeholder="Enter agent actions (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">🤖 AI Capabilities:</div>
+            <textarea class="detail-textarea" id="autoAICapabilities"
+                      onchange="updateAutomationField('ai_capabilities')"
+                      placeholder="Enter AI capabilities (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">📤 Output:</div>
+            <textarea class="detail-textarea" id="autoOutput"
+                      onchange="updateAutomationField('automation_output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">👤 Human Touchpoint:</div>
+            <textarea class="detail-textarea" id="autoHumanTouchpoint"
+                      onchange="updateAutomationField('human_touchpoint')"
+                      placeholder="Enter when human intervention is needed"></textarea>
+            
+            <div class="detail-label">🔄 Handoff To:</div>
+            <input type="text" class="detail-input" id="autoHandoffTo"
+                   onchange="updateAutomationField('handoff_to')"
+                   placeholder="Enter next agent or system">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="saveAndClose()">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize data from Python
+    let processesData = [
+  {
+    "process_step": "1.1 Receive and validate signed contract",
+    "process_lane": "",
+    "sub_step": "1.1 Receive and validate signed contract",
+    "supplier": "Omnichannel Sales",
+    "input": "Signed contract with creative requirements",
+    "systems_used": "SAP Funnel, DocuSign, Project Management Tool, AI/NLP Engine",
+    "output": "Validated and structured creative brief",
+    "customer": "Creative Labs; Ad Ops",
+    "aht_mins": "5",
+    "e2e_tat_mins": "5",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "95%",
+    "input_source": "DocuSign webhook trigger",
+    "agent_actions": "A01 Brief Intelligence Agent: Parse contract for creative specs (channels deliverables timelines budget), Cross-reference with standard production requirements, Identify gaps or ambiguities, Auto-populate project brief template, Create project in PM tool with all metadata",
+    "ai_capabilities": "Natural Language Processing for contract parsing, Named Entity Recognition for key data extraction, Validation against production requirements database, Gap detection algorithms",
+    "automation_output": "Validated and structured creative brief",
+    "human_touchpoint": "Sales AE validates auto-populated brief and approves (5 mins)",
+    "handoff_to": "1.2 Assign creative team",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.2 Assign creative team based on requirements",
+    "process_lane": "",
+    "sub_step": "1.2 Assign creative team based on requirements",
+    "supplier": "Brief Intelligence Agent (A01)",
+    "input": "Validated creative brief",
+    "systems_used": "Project Management Tool, Resource Management System, Calendar, AI Matching Engine",
+    "output": "Optimal creative team assigned with kickoff meeting scheduled",
+    "customer": "Creative Production Team",
+    "aht_mins": "5",
+    "e2e_tat_mins": "10",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "90%",
+    "input_source": "PM Tool API",
+    "agent_actions": "A02 Creative Assignment Agent: Analyze creative requirements (channel complexity style), Check real-time team capacity and skills, Review past team performance on similar projects, Calculate optimal assignment considering deadlines, Assign creative director designers copywriters, Send kickoff meeting invite with auto-generated agenda",
+    "ai_capabilities": "Machine learning model for optimal team matching, Capacity forecasting algorithms, Historical performance analysis, Multi-objective optimization (speed quality workload balance)",
+    "automation_output": "Optimal creative team assigned with kickoff meeting scheduled",
+    "human_touchpoint": "Creative Director can override assignment if needed (1 min)",
+    "handoff_to": "1.3 Conduct research",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.3 Aggregate research and intelligence",
+    "process_lane": "",
+    "sub_step": "1.3 Aggregate research and intelligence",
+    "supplier": "Creative Assignment Agent (A02)",
+    "input": "Creative requirements and client profile",
+    "systems_used": "SAP Funnel, DAM, RIPPLE, Hypeauditor, Brandwatch, Nielsen, Chaching, AI Research Engine",
+    "output": "Comprehensive research brief with actionable insights",
+    "customer": "Creative Strategy Team",
+    "aht_mins": "15",
+    "e2e_tat_mins": "25",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "92%",
+    "input_source": "Multi-system API integration",
+    "agent_actions": "A03 Research & Intelligence Agent: Pull client profile from CRM (past campaigns preferences feedback), Search DAM for all past creative work for this client, Query RIPPLE for audience insights, Scan Hypeauditor/Brandwatch for trending creative in category, Analyze competitor creative via Nielsen, Search Chaching for case studies and best practices, Generate research brief with actionable insights",
+    "ai_capabilities": "Multi-source data aggregation, Pattern recognition across campaigns, Trend analysis and prediction, Competitive intelligence synthesis, Automated insight generation with NLP",
+    "automation_output": "Comprehensive research brief with actionable insights",
+    "human_touchpoint": "Creative Strategist reviews and adds context (10 mins)",
+    "handoff_to": "1.4 Kickoff meeting",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.4 Facilitate creative kickoff meeting",
+    "process_lane": "",
+    "sub_step": "1.4 Facilitate creative kickoff meeting",
+    "supplier": "Research & Intelligence Agent (A03)",
+    "input": "Research brief and creative team assignment",
+    "systems_used": "Teams/Zoom, Collaboration Platform, Meeting Recording AI",
+    "output": "Aligned creative direction with documented decisions",
+    "customer": "Creative Labs; Digital Solutioning; Business Intelligence",
+    "aht_mins": "30",
+    "e2e_tat_mins": "55",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "60%",
+    "input_source": "Scheduled meeting trigger",
+    "agent_actions": "Meeting facilitation AI: Generate meeting agenda from brief, Capture meeting discussion via transcription, Extract decisions and action items, Generate meeting summary, Send follow-up within 1 hour",
+    "ai_capabilities": "Speech-to-text transcription, Natural language understanding for decision extraction, Automated meeting summarization, Action item assignment",
+    "automation_output": "Aligned creative direction with documented decisions",
+    "human_touchpoint": "Sales AE and Creative Director lead meeting; Agent captures notes (30 mins)",
+    "handoff_to": "2.1 Develop creative strategy",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.1 Develop creative strategy with AI co-pilot",
+    "process_lane": "",
+    "sub_step": "2.1 Develop creative strategy with AI co-pilot",
+    "supplier": "Creative Strategy Team",
+    "input": "Brief objectives audience insights and research",
+    "systems_used": "ChatGPT/GPT-4, AI Design Tools, Presentation Tools, Historical Performance Data",
+    "output": "3-5 strategic creative approaches with execution ideas",
+    "customer": "Creative Labs; Omnichannel Sales",
+    "aht_mins": "60",
+    "e2e_tat_mins": "115",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "75%",
+    "input_source": "Research brief completion event",
+    "agent_actions": "A04 Strategy Co-Pilot Agent: Analyze brief objectives and audience insights, Generate 3-5 initial strategic approaches using AI, For each approach suggest execution ideas with visual references, Estimate production complexity and budget, Identify potential risks or challenges, Generate strategy presentation deck, Suggest KPIs and success metrics",
+    "ai_capabilities": "Generative AI for strategy ideation, Creative concept generation, Production complexity estimation models, Risk identification algorithms, KPI recommendation engine based on objectives",
+    "automation_output": "3-5 strategic creative approaches with execution ideas",
+    "human_touchpoint": "Strategy team selects/refines approaches collaboratively (60 mins)",
+    "handoff_to": "2.2 Create concept visualizations",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.2 Generate initial concept mockups and visualizations",
+    "process_lane": "",
+    "sub_step": "2.2 Generate initial concept mockups and visualizations",
+    "supplier": "Strategy Co-Pilot Agent (A04)",
+    "input": "Approved creative strategy and brand guidelines",
+    "systems_used": "Adobe Firefly, Freepik, AI Design Tools, Brand Guidelines Database, DAM",
+    "output": "Concept mockups and visual directions for multiple approaches",
+    "customer": "Creative Director",
+    "aht_mins": "60",
+    "e2e_tat_mins": "175",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "67%",
+    "input_source": "Strategy approval event",
+    "agent_actions": "A05 Concept Visualization Agent: Generate concept mockups using AI design tools, Create multiple visual variations for each strategic direction, Apply client brand guidelines automatically, Generate copy suggestions using brand voice, Create storyboards for video concepts, Package in presentation format, Flag potential brand compliance issues",
+    "ai_capabilities": "Generative AI for visual design (Adobe Firefly Midjourney), Text-to-image generation, Brand guideline compliance checking, Copy generation with brand voice, Automated storyboarding",
+    "automation_output": "Concept mockups and visual directions for multiple approaches",
+    "human_touchpoint": "Creative Director reviews and refines concepts (90 mins)",
+    "handoff_to": "2.3 Internal approval routing",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.3 Route concepts for internal approval",
+    "process_lane": "",
+    "sub_step": "2.3 Route concepts for internal approval",
+    "supplier": "Concept Visualization Agent (A05)",
+    "input": "Draft concept presentations",
+    "systems_used": "Project Management Tool, Email, Approval Workflow Engine, Collaboration Platform",
+    "output": "Consolidated internal feedback and approvals",
+    "customer": "Omnichannel Sales; Strategy Team; Creative Director",
+    "aht_mins": "30",
+    "e2e_tat_mins": "205",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "85%",
+    "input_source": "Concepts ready trigger",
+    "agent_actions": "A06 Approval Orchestration Agent: Route concepts to appropriate internal approvers (Sales Strategy Creative Director), Send notifications with deep links and context, Consolidate feedback in structured format, Track approval status in real-time, Escalate if SLA breached, Auto-incorporate feedback into next version (simple changes)",
+    "ai_capabilities": "Intelligent routing based on project type and stakeholders, Feedback consolidation and categorization, SLA monitoring and escalation, Simple automated revisions (text changes color adjustments)",
+    "automation_output": "Consolidated internal feedback and approvals",
+    "human_touchpoint": "Approvers provide feedback/approval via structured interface (30 mins)",
+    "handoff_to": "2.4 Client presentation",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.4 Present concepts to client",
+    "process_lane": "",
+    "sub_step": "2.4 Present concepts to client",
+    "supplier": "Approval Orchestration Agent (A06)",
+    "input": "Internal-approved concepts and rationale",
+    "systems_used": "Presentation Tools, Client Portal, Meeting Recording AI, Knowledge Base",
+    "output": "Client feedback and approved creative direction",
+    "customer": "Client; Omnichannel Sales",
+    "aht_mins": "90",
+    "e2e_tat_mins": "295",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "60%",
+    "input_source": "Internal approval completion",
+    "agent_actions": "A07 Client Presentation Agent: Generate client presentation with concepts and rationale, Create interactive presentation with comment/markup capability, Send pre-read materials to client 24 hours before meeting, During meeting capture client feedback in structured format, Suggest responses to client questions using knowledge base, Document decisions and next steps, Send meeting summary within 1 hour",
+    "ai_capabilities": "Presentation generation from templates, Interactive markup and annotation tools, Real-time transcription and feedback capture, Knowledge base Q&A assistance, Automated meeting summarization",
+    "automation_output": "Client feedback and approved creative direction",
+    "human_touchpoint": "Sales AE and Creative Director lead presentation; Agent supports and captures feedback (90 mins)",
+    "handoff_to": "2.5 Manage revision cycles",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.5 Process client feedback and orchestrate revisions",
+    "process_lane": "",
+    "sub_step": "2.5 Process client feedback and orchestrate revisions",
+    "supplier": "Client Presentation Agent (A07)",
+    "input": "Client feedback on concepts",
+    "systems_used": "Project Management Tool, Creative Tools, Version Control, AI Change Detection",
+    "output": "Revised concepts addressing client feedback",
+    "customer": "Creative Labs; Strategy Team",
+    "aht_mins": "140",
+    "e2e_tat_mins": "435",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "70%",
+    "input_source": "Client feedback received event",
+    "agent_actions": "A08 Revision Orchestration Agent: Parse client feedback and categorize changes (copy visual structural), Estimate effort and impact of each change, Flag scope changes for pricing review, Auto-assign revision tasks to appropriate team members, Track revision status across all deliverables, Maintain version history and change log, Auto-generate revised mockups for simple changes (copy edits)",
+    "ai_capabilities": "Natural language processing for feedback interpretation, Change classification and impact analysis, Automated task assignment, Version control and change tracking, Simple revision automation (copy edits minor visual changes)",
+    "automation_output": "Revised concepts addressing client feedback",
+    "human_touchpoint": "Creative team executes complex revisions (varies); Agent handles simple changes autonomously",
+    "handoff_to": "2.6 Final concept approval",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.6 Obtain final client approval on concepts",
+    "process_lane": "",
+    "sub_step": "2.6 Obtain final client approval on concepts",
+    "supplier": "Revision Orchestration Agent (A08)",
+    "input": "Refined concepts incorporating feedback",
+    "systems_used": "Client Portal, Email, Approval Tracking",
+    "output": "Client-approved final creative direction",
+    "customer": "Creative Labs; Production Teams",
+    "aht_mins": "30",
+    "e2e_tat_mins": "465",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "75%",
+    "input_source": "Revised concepts ready",
+    "agent_actions": "A07 Client Presentation Agent (re-engaged): Present refined concepts to client via portal, Provide markup and approval interface, Track approval status, Send reminders per SLA, Capture final approval and comments, Notify production teams to begin",
+    "ai_capabilities": "Client portal for review and approval, Digital markup and annotation, Approval tracking and reminders, Automated notification to downstream teams",
+    "automation_output": "Client-approved final creative direction",
+    "human_touchpoint": "Client reviews and approves; Sales AE manages relationship (30 mins including client time)",
+    "handoff_to": "3.1 Assign production",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.1 Assign production tasks to specialized teams",
+    "process_lane": "",
+    "sub_step": "3.1 Assign production tasks to specialized teams",
+    "supplier": "Client-approved direction",
+    "input": "Client-approved creative concepts and production requirements",
+    "systems_used": "Project Management Tool, Resource Management, Creative Tools, File Management",
+    "output": "Production assignments by channel with optimized schedule",
+    "customer": "TV Production; Digital Production; Social Production; Radio Production",
+    "aht_mins": "10",
+    "e2e_tat_mins": "475",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "80%",
+    "input_source": "Final concept approval event",
+    "agent_actions": "A09 Production Orchestration Agent: Break down production into granular tasks by channel (TV Digital Social Radio OOH), Auto-assign tasks to specialized production teams, Generate production schedules optimized for parallel work, Provision access to assets and tools for each team, Monitor progress and identify bottlenecks, Automatically escalate delays, Coordinate handoffs between sequential tasks",
+    "ai_capabilities": "Task decomposition algorithms, Optimal scheduling with parallel path analysis, Resource allocation optimization, Real-time progress monitoring, Bottleneck detection and escalation, Critical path management",
+    "automation_output": "Production assignments by channel with optimized schedule",
+    "human_touchpoint": "Production teams receive assignments; Agent monitors execution",
+    "handoff_to": "3.2 Execute channel-specific production",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.2a Produce TV creative assets",
+    "process_lane": "",
+    "sub_step": "3.2a Produce TV creative assets",
+    "supplier": "Production Orchestration Agent (A09)",
+    "input": "Production brief and approved concepts",
+    "systems_used": "Adobe Premiere, After Effects, Photoshop, Dalet, CNA Staging",
+    "output": "TV creative files (video spots commercials branded content)",
+    "customer": "Creative Labs; Ad Ops",
+    "aht_mins": "960",
+    "e2e_tat_mins": "1435",
+    "transaction_volume": "40",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "20%",
+    "input_source": "Production assignment",
+    "agent_actions": "Production team executes: Script finalization, Filming/shooting, Post-production editing, Sound design, Color grading, Final rendering, Agent monitors: Track task completion, Flag delays, Coordinate with other channels",
+    "ai_capabilities": "Agent provides: Automated progress tracking, Deadline monitoring and alerts, Resource conflict detection, Handoff coordination between editing stages; Human creativity for actual production",
+    "automation_output": "TV creative files (video spots commercials branded content)",
+    "human_touchpoint": "Production teams create content; Agent orchestrates workflow and flags issues (960 mins human creative work)",
+    "handoff_to": "3.2 QA checkpoint",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.2b Produce digital creative assets",
+    "process_lane": "",
+    "sub_step": "3.2b Produce digital creative assets",
+    "supplier": "Production Orchestration Agent (A09)",
+    "input": "Production brief and approved concepts",
+    "systems_used": "Adobe Photoshop, Illustrator, Freepik, Canva, Adobe Firefly",
+    "output": "Digital display banners native ads rich media",
+    "customer": "Creative Labs; Ad Ops",
+    "aht_mins": "480",
+    "e2e_tat_mins": "955",
+    "transaction_volume": "80",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "30%",
+    "input_source": "Production assignment",
+    "agent_actions": "Production team executes: Design layouts, Create variations for different sizes, Optimize for platforms, Agent assists: Auto-resize for platform specs, Generate minor variations, Apply brand guidelines, Monitor progress",
+    "ai_capabilities": "AI assistance for: Automated resizing and format optimization, Simple variation generation, Brand compliance checking, Template-based production acceleration",
+    "automation_output": "Digital display banners native ads rich media",
+    "human_touchpoint": "Production teams design; Agent automates technical variations (480 mins human design work)",
+    "handoff_to": "3.2 QA checkpoint",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.2c Produce social creative assets",
+    "process_lane": "",
+    "sub_step": "3.2c Produce social creative assets",
+    "supplier": "Production Orchestration Agent (A09)",
+    "input": "Production brief and approved concepts",
+    "systems_used": "Adobe Premiere, Photoshop, Canva, Freepik, CapCut",
+    "output": "Social posts stories reels video ads optimized per platform",
+    "customer": "Digital Solutioning; Ad Ops",
+    "aht_mins": "360",
+    "e2e_tat_mins": "835",
+    "transaction_volume": "100",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "35%",
+    "input_source": "Production assignment",
+    "agent_actions": "Production team executes: Create platform-specific content, Adapt creative for Stories/Feed/Reels, Edit video content, Agent assists: Auto-optimize for platform specs (aspect ratios), Generate captions and hashtag suggestions, Apply platform best practices, Monitor progress",
+    "ai_capabilities": "AI assistance for: Platform-specific optimization, Automated captioning and transcription, Hashtag and keyword suggestions, Format adaptation, Trend analysis for creative direction",
+    "automation_output": "Social posts stories reels video ads optimized per platform",
+    "human_touchpoint": "Production teams create social content; Agent optimizes for platforms (360 mins)",
+    "handoff_to": "3.2 QA checkpoint",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.2d Produce radio creative assets",
+    "process_lane": "",
+    "sub_step": "3.2d Produce radio creative assets",
+    "supplier": "Production Orchestration Agent (A09)",
+    "input": "Production brief and script",
+    "systems_used": "Audio editing tools, Voice synthesis AI, Office Tools",
+    "output": "Radio spots and audio content",
+    "customer": "Creative Labs; Ad Ops",
+    "aht_mins": "240",
+    "e2e_tat_mins": "715",
+    "transaction_volume": "30",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "40%",
+    "input_source": "Production assignment",
+    "agent_actions": "Production team executes: Script finalization, Voice talent recording, Audio editing and mixing, Agent assists: Generate draft voiceover using AI, Suggest music and sound effects, Auto-edit simple audio tasks, Monitor progress",
+    "ai_capabilities": "AI assistance for: AI voice synthesis for drafts, Automated audio editing (noise reduction level balancing), Music and sound effect suggestions, Script optimization for audio",
+    "automation_output": "Radio spots and audio content",
+    "human_touchpoint": "Production teams create audio; Agent provides AI voice drafts and editing assistance (240 mins)",
+    "handoff_to": "3.2 QA checkpoint",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.2e Produce integrated/custom content",
+    "process_lane": "",
+    "sub_step": "3.2e Produce integrated/custom content",
+    "supplier": "Production Orchestration Agent (A09)",
+    "input": "Production brief and content integration requirements",
+    "systems_used": "Multiple creative tools, Dalet, CNA systems",
+    "output": "Branded content native integrations sponsorship elements",
+    "customer": "Content Teams; Creative Labs",
+    "aht_mins": "1440",
+    "e2e_tat_mins": "2155",
+    "transaction_volume": "25",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "25%",
+    "input_source": "Production assignment",
+    "agent_actions": "Production team executes: Develop integrated content concepts, Coordinate with editorial teams, Produce custom content, Agent assists: Schedule coordination across teams, Track complex dependencies, Monitor compliance and approvals, Escalate issues",
+    "ai_capabilities": "AI assistance for: Complex dependency management, Multi-team coordination, Approval workflow automation, Compliance checking, Critical path monitoring for long production cycles",
+    "automation_output": "Branded content native integrations sponsorship elements",
+    "human_touchpoint": "Production teams create complex integrated content; Agent manages workflow (1440 mins)",
+    "handoff_to": "3.3 Automated QA",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.3 Perform automated quality assurance",
+    "process_lane": "",
+    "sub_step": "3.3 Perform automated quality assurance",
+    "supplier": "Production Teams",
+    "input": "Draft creative assets from all channels",
+    "systems_used": "DAM, Brand Compliance Engine, Technical Validation Tools, AI QA Engine",
+    "output": "QA report with pass/fail and flagged issues",
+    "customer": "Creative Director",
+    "aht_mins": "30",
+    "e2e_tat_mins": "2185",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "96%",
+    "input_source": "Asset submission event",
+    "agent_actions": "A10 Creative Quality Agent: Check brand guideline compliance (logo colors fonts messaging), Validate technical specifications (file formats dimensions duration file size), Scan for spelling/grammar errors, Check for sensitive content or potential legal issues, Verify all required variations are present, Run accessibility checks (contrast alt text), Generate QA report with pass/fail and issues flagged",
+    "ai_capabilities": "Computer vision for visual brand compliance, Automated technical specification validation, NLP for text error detection, Content moderation for sensitive material, Accessibility compliance checking (WCAG), Automated QA report generation",
+    "automation_output": "QA report with pass/fail and flagged issues",
+    "human_touchpoint": "Creative Director reviews flagged issues and provides final approval (30 mins)",
+    "handoff_to": "3.4 Client creative review",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.4 Facilitate client review of creative assets",
+    "process_lane": "",
+    "sub_step": "3.4 Facilitate client review of creative assets",
+    "supplier": "Creative Quality Agent (A10)",
+    "input": "QA-approved creative assets",
+    "systems_used": "Client Portal, Collaboration Tools, Feedback Management System",
+    "output": "Structured client feedback with severity ratings",
+    "customer": "Client; Omnichannel Sales",
+    "aht_mins": "varies (client-dependent)",
+    "e2e_tat_mins": "2365",
+    "transaction_volume": "120",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "75%",
+    "input_source": "QA approval event",
+    "agent_actions": "A11 Client Review Agent: Upload assets to client review portal, Send notification with personalized message, Provide intuitive markup/annotation tools, Capture feedback in structured format with severity ratings, Auto-categorize feedback (critical important nice-to-have), Flag changes that impact scope/budget, Track feedback resolution status, Send reminders if client hasn't responded",
+    "ai_capabilities": "Client-friendly review portal with markup tools, Automated feedback categorization, Scope impact detection, SLA tracking and automated reminders, Feedback consolidation and prioritization",
+    "automation_output": "Structured client feedback with severity ratings",
+    "human_touchpoint": "Client reviews and provides feedback via portal; Sales AE manages relationship (varies 2-7 days)",
+    "handoff_to": "3.5 Revision management",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.5 Process client revisions and manage changes",
+    "process_lane": "",
+    "sub_step": "3.5 Process client revisions and manage changes",
+    "supplier": "Client Review Agent (A11)",
+    "input": "Client creative feedback",
+    "systems_used": "Project Management Tool, Creative Tools, Version Control, Change Management System",
+    "output": "Revised creative assets addressing feedback",
+    "customer": "Creative Labs",
+    "aht_mins": "180",
+    "e2e_tat_mins": "2545",
+    "transaction_volume": "90",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "65%",
+    "input_source": "Client feedback received",
+    "agent_actions": "A08 Revision Orchestration Agent (re-engaged): Parse and categorize client feedback, Assign revision tasks to production teams, Track revision progress, Manage version control, Auto-apply simple",
+    "ai_capabilities": "",
+    "automation_output": "Revised creative assets addressing feedback",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  }
+];
+    let lanesData = [
+  {
+    "name": "Receive and validate signed contract",
+    "steps": [
+      {
+        "process_step": "1.1 Receive and validate signed contract",
+        "process_lane": "",
+        "sub_step": "1.1 Receive and validate signed contract",
+        "supplier": "Omnichannel Sales",
+        "input": "Signed contract with creative requirements",
+        "systems_used": "SAP Funnel, DocuSign, Project Management Tool, AI/NLP Engine",
+        "output": "Validated and structured creative brief",
+        "customer": "Creative Labs; Ad Ops",
+        "aht_mins": "5",
+        "e2e_tat_mins": "5",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "95%",
+        "input_source": "DocuSign webhook trigger",
+        "agent_actions": "A01 Brief Intelligence Agent: Parse contract for creative specs (channels deliverables timelines budget), Cross-reference with standard production requirements, Identify gaps or ambiguities, Auto-populate project brief template, Create project in PM tool with all metadata",
+        "ai_capabilities": "Natural Language Processing for contract parsing, Named Entity Recognition for key data extraction, Validation against production requirements database, Gap detection algorithms",
+        "automation_output": "Validated and structured creative brief",
+        "human_touchpoint": "Sales AE validates auto-populated brief and approves (5 mins)",
+        "handoff_to": "1.2 Assign creative team",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 0
+      },
+      {
+        "process_step": "1.2 Assign creative team based on requirements",
+        "process_lane": "",
+        "sub_step": "1.2 Assign creative team based on requirements",
+        "supplier": "Brief Intelligence Agent (A01)",
+        "input": "Validated creative brief",
+        "systems_used": "Project Management Tool, Resource Management System, Calendar, AI Matching Engine",
+        "output": "Optimal creative team assigned with kickoff meeting scheduled",
+        "customer": "Creative Production Team",
+        "aht_mins": "5",
+        "e2e_tat_mins": "10",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "90%",
+        "input_source": "PM Tool API",
+        "agent_actions": "A02 Creative Assignment Agent: Analyze creative requirements (channel complexity style), Check real-time team capacity and skills, Review past team performance on similar projects, Calculate optimal assignment considering deadlines, Assign creative director designers copywriters, Send kickoff meeting invite with auto-generated agenda",
+        "ai_capabilities": "Machine learning model for optimal team matching, Capacity forecasting algorithms, Historical performance analysis, Multi-objective optimization (speed quality workload balance)",
+        "automation_output": "Optimal creative team assigned with kickoff meeting scheduled",
+        "human_touchpoint": "Creative Director can override assignment if needed (1 min)",
+        "handoff_to": "1.3 Conduct research",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 1
+      },
+      {
+        "process_step": "1.3 Aggregate research and intelligence",
+        "process_lane": "",
+        "sub_step": "1.3 Aggregate research and intelligence",
+        "supplier": "Creative Assignment Agent (A02)",
+        "input": "Creative requirements and client profile",
+        "systems_used": "SAP Funnel, DAM, RIPPLE, Hypeauditor, Brandwatch, Nielsen, Chaching, AI Research Engine",
+        "output": "Comprehensive research brief with actionable insights",
+        "customer": "Creative Strategy Team",
+        "aht_mins": "15",
+        "e2e_tat_mins": "25",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "92%",
+        "input_source": "Multi-system API integration",
+        "agent_actions": "A03 Research & Intelligence Agent: Pull client profile from CRM (past campaigns preferences feedback), Search DAM for all past creative work for this client, Query RIPPLE for audience insights, Scan Hypeauditor/Brandwatch for trending creative in category, Analyze competitor creative via Nielsen, Search Chaching for case studies and best practices, Generate research brief with actionable insights",
+        "ai_capabilities": "Multi-source data aggregation, Pattern recognition across campaigns, Trend analysis and prediction, Competitive intelligence synthesis, Automated insight generation with NLP",
+        "automation_output": "Comprehensive research brief with actionable insights",
+        "human_touchpoint": "Creative Strategist reviews and adds context (10 mins)",
+        "handoff_to": "1.4 Kickoff meeting",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 2
+      },
+      {
+        "process_step": "1.4 Facilitate creative kickoff meeting",
+        "process_lane": "",
+        "sub_step": "1.4 Facilitate creative kickoff meeting",
+        "supplier": "Research & Intelligence Agent (A03)",
+        "input": "Research brief and creative team assignment",
+        "systems_used": "Teams/Zoom, Collaboration Platform, Meeting Recording AI",
+        "output": "Aligned creative direction with documented decisions",
+        "customer": "Creative Labs; Digital Solutioning; Business Intelligence",
+        "aht_mins": "30",
+        "e2e_tat_mins": "55",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "60%",
+        "input_source": "Scheduled meeting trigger",
+        "agent_actions": "Meeting facilitation AI: Generate meeting agenda from brief, Capture meeting discussion via transcription, Extract decisions and action items, Generate meeting summary, Send follow-up within 1 hour",
+        "ai_capabilities": "Speech-to-text transcription, Natural language understanding for decision extraction, Automated meeting summarization, Action item assignment",
+        "automation_output": "Aligned creative direction with documented decisions",
+        "human_touchpoint": "Sales AE and Creative Director lead meeting; Agent captures notes (30 mins)",
+        "handoff_to": "2.1 Develop creative strategy",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 3
+      }
+    ]
+  },
+  {
+    "name": "Develop creative strategy with AI co-pilot",
+    "steps": [
+      {
+        "process_step": "2.1 Develop creative strategy with AI co-pilot",
+        "process_lane": "",
+        "sub_step": "2.1 Develop creative strategy with AI co-pilot",
+        "supplier": "Creative Strategy Team",
+        "input": "Brief objectives audience insights and research",
+        "systems_used": "ChatGPT/GPT-4, AI Design Tools, Presentation Tools, Historical Performance Data",
+        "output": "3-5 strategic creative approaches with execution ideas",
+        "customer": "Creative Labs; Omnichannel Sales",
+        "aht_mins": "60",
+        "e2e_tat_mins": "115",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "75%",
+        "input_source": "Research brief completion event",
+        "agent_actions": "A04 Strategy Co-Pilot Agent: Analyze brief objectives and audience insights, Generate 3-5 initial strategic approaches using AI, For each approach suggest execution ideas with visual references, Estimate production complexity and budget, Identify potential risks or challenges, Generate strategy presentation deck, Suggest KPIs and success metrics",
+        "ai_capabilities": "Generative AI for strategy ideation, Creative concept generation, Production complexity estimation models, Risk identification algorithms, KPI recommendation engine based on objectives",
+        "automation_output": "3-5 strategic creative approaches with execution ideas",
+        "human_touchpoint": "Strategy team selects/refines approaches collaboratively (60 mins)",
+        "handoff_to": "2.2 Create concept visualizations",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 4
+      },
+      {
+        "process_step": "2.2 Generate initial concept mockups and visualizations",
+        "process_lane": "",
+        "sub_step": "2.2 Generate initial concept mockups and visualizations",
+        "supplier": "Strategy Co-Pilot Agent (A04)",
+        "input": "Approved creative strategy and brand guidelines",
+        "systems_used": "Adobe Firefly, Freepik, AI Design Tools, Brand Guidelines Database, DAM",
+        "output": "Concept mockups and visual directions for multiple approaches",
+        "customer": "Creative Director",
+        "aht_mins": "60",
+        "e2e_tat_mins": "175",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "67%",
+        "input_source": "Strategy approval event",
+        "agent_actions": "A05 Concept Visualization Agent: Generate concept mockups using AI design tools, Create multiple visual variations for each strategic direction, Apply client brand guidelines automatically, Generate copy suggestions using brand voice, Create storyboards for video concepts, Package in presentation format, Flag potential brand compliance issues",
+        "ai_capabilities": "Generative AI for visual design (Adobe Firefly Midjourney), Text-to-image generation, Brand guideline compliance checking, Copy generation with brand voice, Automated storyboarding",
+        "automation_output": "Concept mockups and visual directions for multiple approaches",
+        "human_touchpoint": "Creative Director reviews and refines concepts (90 mins)",
+        "handoff_to": "2.3 Internal approval routing",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 5
+      },
+      {
+        "process_step": "2.3 Route concepts for internal approval",
+        "process_lane": "",
+        "sub_step": "2.3 Route concepts for internal approval",
+        "supplier": "Concept Visualization Agent (A05)",
+        "input": "Draft concept presentations",
+        "systems_used": "Project Management Tool, Email, Approval Workflow Engine, Collaboration Platform",
+        "output": "Consolidated internal feedback and approvals",
+        "customer": "Omnichannel Sales; Strategy Team; Creative Director",
+        "aht_mins": "30",
+        "e2e_tat_mins": "205",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "85%",
+        "input_source": "Concepts ready trigger",
+        "agent_actions": "A06 Approval Orchestration Agent: Route concepts to appropriate internal approvers (Sales Strategy Creative Director), Send notifications with deep links and context, Consolidate feedback in structured format, Track approval status in real-time, Escalate if SLA breached, Auto-incorporate feedback into next version (simple changes)",
+        "ai_capabilities": "Intelligent routing based on project type and stakeholders, Feedback consolidation and categorization, SLA monitoring and escalation, Simple automated revisions (text changes color adjustments)",
+        "automation_output": "Consolidated internal feedback and approvals",
+        "human_touchpoint": "Approvers provide feedback/approval via structured interface (30 mins)",
+        "handoff_to": "2.4 Client presentation",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 6
+      },
+      {
+        "process_step": "2.4 Present concepts to client",
+        "process_lane": "",
+        "sub_step": "2.4 Present concepts to client",
+        "supplier": "Approval Orchestration Agent (A06)",
+        "input": "Internal-approved concepts and rationale",
+        "systems_used": "Presentation Tools, Client Portal, Meeting Recording AI, Knowledge Base",
+        "output": "Client feedback and approved creative direction",
+        "customer": "Client; Omnichannel Sales",
+        "aht_mins": "90",
+        "e2e_tat_mins": "295",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "60%",
+        "input_source": "Internal approval completion",
+        "agent_actions": "A07 Client Presentation Agent: Generate client presentation with concepts and rationale, Create interactive presentation with comment/markup capability, Send pre-read materials to client 24 hours before meeting, During meeting capture client feedback in structured format, Suggest responses to client questions using knowledge base, Document decisions and next steps, Send meeting summary within 1 hour",
+        "ai_capabilities": "Presentation generation from templates, Interactive markup and annotation tools, Real-time transcription and feedback capture, Knowledge base Q&A assistance, Automated meeting summarization",
+        "automation_output": "Client feedback and approved creative direction",
+        "human_touchpoint": "Sales AE and Creative Director lead presentation; Agent supports and captures feedback (90 mins)",
+        "handoff_to": "2.5 Manage revision cycles",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 7
+      },
+      {
+        "process_step": "2.5 Process client feedback and orchestrate revisions",
+        "process_lane": "",
+        "sub_step": "2.5 Process client feedback and orchestrate revisions",
+        "supplier": "Client Presentation Agent (A07)",
+        "input": "Client feedback on concepts",
+        "systems_used": "Project Management Tool, Creative Tools, Version Control, AI Change Detection",
+        "output": "Revised concepts addressing client feedback",
+        "customer": "Creative Labs; Strategy Team",
+        "aht_mins": "140",
+        "e2e_tat_mins": "435",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "70%",
+        "input_source": "Client feedback received event",
+        "agent_actions": "A08 Revision Orchestration Agent: Parse client feedback and categorize changes (copy visual structural), Estimate effort and impact of each change, Flag scope changes for pricing review, Auto-assign revision tasks to appropriate team members, Track revision status across all deliverables, Maintain version history and change log, Auto-generate revised mockups for simple changes (copy edits)",
+        "ai_capabilities": "Natural language processing for feedback interpretation, Change classification and impact analysis, Automated task assignment, Version control and change tracking, Simple revision automation (copy edits minor visual changes)",
+        "automation_output": "Revised concepts addressing client feedback",
+        "human_touchpoint": "Creative team executes complex revisions (varies); Agent handles simple changes autonomously",
+        "handoff_to": "2.6 Final concept approval",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 8
+      },
+      {
+        "process_step": "2.6 Obtain final client approval on concepts",
+        "process_lane": "",
+        "sub_step": "2.6 Obtain final client approval on concepts",
+        "supplier": "Revision Orchestration Agent (A08)",
+        "input": "Refined concepts incorporating feedback",
+        "systems_used": "Client Portal, Email, Approval Tracking",
+        "output": "Client-approved final creative direction",
+        "customer": "Creative Labs; Production Teams",
+        "aht_mins": "30",
+        "e2e_tat_mins": "465",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "75%",
+        "input_source": "Revised concepts ready",
+        "agent_actions": "A07 Client Presentation Agent (re-engaged): Present refined concepts to client via portal, Provide markup and approval interface, Track approval status, Send reminders per SLA, Capture final approval and comments, Notify production teams to begin",
+        "ai_capabilities": "Client portal for review and approval, Digital markup and annotation, Approval tracking and reminders, Automated notification to downstream teams",
+        "automation_output": "Client-approved final creative direction",
+        "human_touchpoint": "Client reviews and approves; Sales AE manages relationship (30 mins including client time)",
+        "handoff_to": "3.1 Assign production",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 9
+      }
+    ]
+  },
+  {
+    "name": "Assign production tasks to specialized teams",
+    "steps": [
+      {
+        "process_step": "3.1 Assign production tasks to specialized teams",
+        "process_lane": "",
+        "sub_step": "3.1 Assign production tasks to specialized teams",
+        "supplier": "Client-approved direction",
+        "input": "Client-approved creative concepts and production requirements",
+        "systems_used": "Project Management Tool, Resource Management, Creative Tools, File Management",
+        "output": "Production assignments by channel with optimized schedule",
+        "customer": "TV Production; Digital Production; Social Production; Radio Production",
+        "aht_mins": "10",
+        "e2e_tat_mins": "475",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "80%",
+        "input_source": "Final concept approval event",
+        "agent_actions": "A09 Production Orchestration Agent: Break down production into granular tasks by channel (TV Digital Social Radio OOH), Auto-assign tasks to specialized production teams, Generate production schedules optimized for parallel work, Provision access to assets and tools for each team, Monitor progress and identify bottlenecks, Automatically escalate delays, Coordinate handoffs between sequential tasks",
+        "ai_capabilities": "Task decomposition algorithms, Optimal scheduling with parallel path analysis, Resource allocation optimization, Real-time progress monitoring, Bottleneck detection and escalation, Critical path management",
+        "automation_output": "Production assignments by channel with optimized schedule",
+        "human_touchpoint": "Production teams receive assignments; Agent monitors execution",
+        "handoff_to": "3.2 Execute channel-specific production",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 10
+      },
+      {
+        "process_step": "3.2a Produce TV creative assets",
+        "process_lane": "",
+        "sub_step": "3.2a Produce TV creative assets",
+        "supplier": "Production Orchestration Agent (A09)",
+        "input": "Production brief and approved concepts",
+        "systems_used": "Adobe Premiere, After Effects, Photoshop, Dalet, CNA Staging",
+        "output": "TV creative files (video spots commercials branded content)",
+        "customer": "Creative Labs; Ad Ops",
+        "aht_mins": "960",
+        "e2e_tat_mins": "1435",
+        "transaction_volume": "40",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "20%",
+        "input_source": "Production assignment",
+        "agent_actions": "Production team executes: Script finalization, Filming/shooting, Post-production editing, Sound design, Color grading, Final rendering, Agent monitors: Track task completion, Flag delays, Coordinate with other channels",
+        "ai_capabilities": "Agent provides: Automated progress tracking, Deadline monitoring and alerts, Resource conflict detection, Handoff coordination between editing stages; Human creativity for actual production",
+        "automation_output": "TV creative files (video spots commercials branded content)",
+        "human_touchpoint": "Production teams create content; Agent orchestrates workflow and flags issues (960 mins human creative work)",
+        "handoff_to": "3.2 QA checkpoint",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 11
+      },
+      {
+        "process_step": "3.2b Produce digital creative assets",
+        "process_lane": "",
+        "sub_step": "3.2b Produce digital creative assets",
+        "supplier": "Production Orchestration Agent (A09)",
+        "input": "Production brief and approved concepts",
+        "systems_used": "Adobe Photoshop, Illustrator, Freepik, Canva, Adobe Firefly",
+        "output": "Digital display banners native ads rich media",
+        "customer": "Creative Labs; Ad Ops",
+        "aht_mins": "480",
+        "e2e_tat_mins": "955",
+        "transaction_volume": "80",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "30%",
+        "input_source": "Production assignment",
+        "agent_actions": "Production team executes: Design layouts, Create variations for different sizes, Optimize for platforms, Agent assists: Auto-resize for platform specs, Generate minor variations, Apply brand guidelines, Monitor progress",
+        "ai_capabilities": "AI assistance for: Automated resizing and format optimization, Simple variation generation, Brand compliance checking, Template-based production acceleration",
+        "automation_output": "Digital display banners native ads rich media",
+        "human_touchpoint": "Production teams design; Agent automates technical variations (480 mins human design work)",
+        "handoff_to": "3.2 QA checkpoint",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 12
+      },
+      {
+        "process_step": "3.2c Produce social creative assets",
+        "process_lane": "",
+        "sub_step": "3.2c Produce social creative assets",
+        "supplier": "Production Orchestration Agent (A09)",
+        "input": "Production brief and approved concepts",
+        "systems_used": "Adobe Premiere, Photoshop, Canva, Freepik, CapCut",
+        "output": "Social posts stories reels video ads optimized per platform",
+        "customer": "Digital Solutioning; Ad Ops",
+        "aht_mins": "360",
+        "e2e_tat_mins": "835",
+        "transaction_volume": "100",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "35%",
+        "input_source": "Production assignment",
+        "agent_actions": "Production team executes: Create platform-specific content, Adapt creative for Stories/Feed/Reels, Edit video content, Agent assists: Auto-optimize for platform specs (aspect ratios), Generate captions and hashtag suggestions, Apply platform best practices, Monitor progress",
+        "ai_capabilities": "AI assistance for: Platform-specific optimization, Automated captioning and transcription, Hashtag and keyword suggestions, Format adaptation, Trend analysis for creative direction",
+        "automation_output": "Social posts stories reels video ads optimized per platform",
+        "human_touchpoint": "Production teams create social content; Agent optimizes for platforms (360 mins)",
+        "handoff_to": "3.2 QA checkpoint",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 13
+      },
+      {
+        "process_step": "3.2d Produce radio creative assets",
+        "process_lane": "",
+        "sub_step": "3.2d Produce radio creative assets",
+        "supplier": "Production Orchestration Agent (A09)",
+        "input": "Production brief and script",
+        "systems_used": "Audio editing tools, Voice synthesis AI, Office Tools",
+        "output": "Radio spots and audio content",
+        "customer": "Creative Labs; Ad Ops",
+        "aht_mins": "240",
+        "e2e_tat_mins": "715",
+        "transaction_volume": "30",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "40%",
+        "input_source": "Production assignment",
+        "agent_actions": "Production team executes: Script finalization, Voice talent recording, Audio editing and mixing, Agent assists: Generate draft voiceover using AI, Suggest music and sound effects, Auto-edit simple audio tasks, Monitor progress",
+        "ai_capabilities": "AI assistance for: AI voice synthesis for drafts, Automated audio editing (noise reduction level balancing), Music and sound effect suggestions, Script optimization for audio",
+        "automation_output": "Radio spots and audio content",
+        "human_touchpoint": "Production teams create audio; Agent provides AI voice drafts and editing assistance (240 mins)",
+        "handoff_to": "3.2 QA checkpoint",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 14
+      },
+      {
+        "process_step": "3.2e Produce integrated/custom content",
+        "process_lane": "",
+        "sub_step": "3.2e Produce integrated/custom content",
+        "supplier": "Production Orchestration Agent (A09)",
+        "input": "Production brief and content integration requirements",
+        "systems_used": "Multiple creative tools, Dalet, CNA systems",
+        "output": "Branded content native integrations sponsorship elements",
+        "customer": "Content Teams; Creative Labs",
+        "aht_mins": "1440",
+        "e2e_tat_mins": "2155",
+        "transaction_volume": "25",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "25%",
+        "input_source": "Production assignment",
+        "agent_actions": "Production team executes: Develop integrated content concepts, Coordinate with editorial teams, Produce custom content, Agent assists: Schedule coordination across teams, Track complex dependencies, Monitor compliance and approvals, Escalate issues",
+        "ai_capabilities": "AI assistance for: Complex dependency management, Multi-team coordination, Approval workflow automation, Compliance checking, Critical path monitoring for long production cycles",
+        "automation_output": "Branded content native integrations sponsorship elements",
+        "human_touchpoint": "Production teams create complex integrated content; Agent manages workflow (1440 mins)",
+        "handoff_to": "3.3 Automated QA",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 15
+      },
+      {
+        "process_step": "3.3 Perform automated quality assurance",
+        "process_lane": "",
+        "sub_step": "3.3 Perform automated quality assurance",
+        "supplier": "Production Teams",
+        "input": "Draft creative assets from all channels",
+        "systems_used": "DAM, Brand Compliance Engine, Technical Validation Tools, AI QA Engine",
+        "output": "QA report with pass/fail and flagged issues",
+        "customer": "Creative Director",
+        "aht_mins": "30",
+        "e2e_tat_mins": "2185",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "96%",
+        "input_source": "Asset submission event",
+        "agent_actions": "A10 Creative Quality Agent: Check brand guideline compliance (logo colors fonts messaging), Validate technical specifications (file formats dimensions duration file size), Scan for spelling/grammar errors, Check for sensitive content or potential legal issues, Verify all required variations are present, Run accessibility checks (contrast alt text), Generate QA report with pass/fail and issues flagged",
+        "ai_capabilities": "Computer vision for visual brand compliance, Automated technical specification validation, NLP for text error detection, Content moderation for sensitive material, Accessibility compliance checking (WCAG), Automated QA report generation",
+        "automation_output": "QA report with pass/fail and flagged issues",
+        "human_touchpoint": "Creative Director reviews flagged issues and provides final approval (30 mins)",
+        "handoff_to": "3.4 Client creative review",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 16
+      },
+      {
+        "process_step": "3.4 Facilitate client review of creative assets",
+        "process_lane": "",
+        "sub_step": "3.4 Facilitate client review of creative assets",
+        "supplier": "Creative Quality Agent (A10)",
+        "input": "QA-approved creative assets",
+        "systems_used": "Client Portal, Collaboration Tools, Feedback Management System",
+        "output": "Structured client feedback with severity ratings",
+        "customer": "Client; Omnichannel Sales",
+        "aht_mins": "varies (client-dependent)",
+        "e2e_tat_mins": "2365",
+        "transaction_volume": "120",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "75%",
+        "input_source": "QA approval event",
+        "agent_actions": "A11 Client Review Agent: Upload assets to client review portal, Send notification with personalized message, Provide intuitive markup/annotation tools, Capture feedback in structured format with severity ratings, Auto-categorize feedback (critical important nice-to-have), Flag changes that impact scope/budget, Track feedback resolution status, Send reminders if client hasn't responded",
+        "ai_capabilities": "Client-friendly review portal with markup tools, Automated feedback categorization, Scope impact detection, SLA tracking and automated reminders, Feedback consolidation and prioritization",
+        "automation_output": "Structured client feedback with severity ratings",
+        "human_touchpoint": "Client reviews and provides feedback via portal; Sales AE manages relationship (varies 2-7 days)",
+        "handoff_to": "3.5 Revision management",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 17
+      },
+      {
+        "process_step": "3.5 Process client revisions and manage changes",
+        "process_lane": "",
+        "sub_step": "3.5 Process client revisions and manage changes",
+        "supplier": "Client Review Agent (A11)",
+        "input": "Client creative feedback",
+        "systems_used": "Project Management Tool, Creative Tools, Version Control, Change Management System",
+        "output": "Revised creative assets addressing feedback",
+        "customer": "Creative Labs",
+        "aht_mins": "180",
+        "e2e_tat_mins": "2545",
+        "transaction_volume": "90",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "65%",
+        "input_source": "Client feedback received",
+        "agent_actions": "A08 Revision Orchestration Agent (re-engaged): Parse and categorize client feedback, Assign revision tasks to production teams, Track revision progress, Manage version control, Auto-apply simple",
+        "ai_capabilities": "",
+        "automation_output": "Revised creative assets addressing feedback",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 18
+      }
+    ]
+  }
+];
+    let currentProcessIndex = -1;
+
+    // Load saved data from localStorage
+    function loadSavedData() {
+      const saved = localStorage.getItem('mediacorp_sipoc_processes_creativebuypt2_v2');
+      if (saved) {
+        try {
+          const savedData = JSON.parse(saved);
+          // Merge saved data with current data to preserve automation fields
+          processesData = processesData.map((process, index) => {
+            const savedProcess = savedData[index] || {};
+            return {
+              ...process,  // Keep all original fields including automation
+              ...savedProcess,  // Override with saved edits
+              // Ensure automation fields are never overwritten by old saves
+              autonomy_level: process.autonomy_level,
+              input_source: process.input_source,
+              agent_actions: process.agent_actions,
+              ai_capabilities: process.ai_capabilities,
+              automation_output: process.automation_output,
+              human_touchpoint: process.human_touchpoint,
+              handoff_to: process.handoff_to,
+              // But keep the automation_selected flag from saved data
+              automation_selected: savedProcess.automation_selected || false
+            };
+          });
+          console.log('Loaded saved data from localStorage (v2)');
+        } catch (e) {
+          console.error('Error loading saved data:', e);
+        }
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('mediacorp_sipoc_processes_creativebuypt2_v2', JSON.stringify(processesData));
+      showSaveIndicator();
+      updateStatistics();
+    }
+
+    // Show save indicator
+    function showSaveIndicator() {
+      const indicator = document.getElementById('saveIndicator');
+      indicator.classList.add('show');
+      setTimeout(() => {
+        indicator.classList.remove('show');
+      }, 2000);
+    }
+
+    // Update statistics (placeholder for future enhancements)
+    function updateStatistics() {
+      // Statistics are now static in HTML
+      // This function is kept for future dynamic updates if needed
+    }
+
+    // Switch tabs
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+
+      // Show selected tab
+      if (tabName === 'bpmn') {
+        document.getElementById('bpmnTab').classList.add('active');
+        document.querySelectorAll('.tab')[0].classList.add('active');
+      } else if (tabName === 'sipoc') {
+        document.getElementById('sipocTab').classList.add('active');
+        document.querySelectorAll('.tab')[1].classList.add('active');
+      }
+    }
+
+    // Update automation selection
+    function updateAutomationSelection() {
+      if (currentProcessIndex === -1) return;
+      
+      const checked = document.getElementById('automationSelected').checked;
+      processesData[currentProcessIndex].automation_selected = checked;
+      
+      saveData();
+    }
+
+    // Update automation field
+    function updateAutomationField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementId = 'auto' + fieldName.split('_').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1)
+      ).join('');
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Update generic field (for pain_points and additional_comments)
+    function updateField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementMap = {
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      const elementId = elementMap[fieldName];
+      if (!elementId) return;
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Mark field as edited
+    function markFieldAsEdited(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const process = processesData[currentProcessIndex];
+      if (!process.edited_fields) {
+        process.edited_fields = [];
+      }
+      
+      if (!process.edited_fields.includes(fieldName)) {
+        process.edited_fields.push(fieldName);
+      }
+    }
+
+    // Apply edited field styling
+    function applyEditedFieldStyling(process) {
+      if (!process.edited_fields || process.edited_fields.length === 0) return;
+      
+      // Map field names to element IDs
+      const fieldElementMap = {
+        'autonomy_level': 'autoAutonomyLevel',
+        'input_source': 'autoInputSource',
+        'agent_actions': 'autoAgentActions',
+        'ai_capabilities': 'autoAICapabilities',
+        'automation_output': 'autoOutput',
+        'human_touchpoint': 'autoHumanTouchpoint',
+        'handoff_to': 'autoHandoffTo',
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      // Apply styling to edited fields
+      process.edited_fields.forEach(fieldName => {
+        const elementId = fieldElementMap[fieldName];
+        if (elementId) {
+          const element = document.getElementById(elementId);
+          if (element) {
+            element.classList.add('field-edited');
+          }
+        }
+      });
+    }
+
+    // Render SIPOC table
+    function renderTable() {
+      const tbody = document.getElementById('processTableBody');
+      tbody.innerHTML = '';
+
+      processesData.forEach((process, index) => {
+        const row = document.createElement('tr');
+        
+        const stepCell = document.createElement('td');
+        stepCell.innerHTML = `
+          <div class="process-step" onclick="openModal(${index})">
+            ${process.process_step}
+          </div>
+          <div class="sub-step">${process.sub_step}</div>
+        `;
+        
+        const supplierCell = document.createElement('td');
+        supplierCell.innerHTML = formatListItems(process.supplier);
+        
+        const inputCell = document.createElement('td');
+        inputCell.innerHTML = formatListItems(process.input);
+        
+        const systemsCell = document.createElement('td');
+        systemsCell.innerHTML = formatListItems(process.systems_used);
+        
+        const outputCell = document.createElement('td');
+        outputCell.innerHTML = formatListItems(process.output);
+        
+        const customerCell = document.createElement('td');
+        customerCell.innerHTML = formatListItems(process.customer);
+        
+        row.appendChild(stepCell);
+        row.appendChild(supplierCell);
+        row.appendChild(inputCell);
+        row.appendChild(systemsCell);
+        row.appendChild(outputCell);
+        row.appendChild(customerCell);
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    // Render BPMN flow
+    function renderBPMN() {
+      const canvas = document.getElementById('bpmnCanvas');
+      canvas.innerHTML = '';
+
+      // Group processes by lane
+      const laneGroups = {};
+      processesData.forEach((process, index) => {
+        const match = process.process_step.match(/^(\d+)\./);
+        if (match) {
+          const laneId = match[1];
+          if (!laneGroups[laneId]) {
+            laneGroups[laneId] = [];
+          }
+          laneGroups[laneId].push({ process, index });
+        }
+      });
+
+      // Render each lane (sort numerically)
+      Object.keys(laneGroups).sort((a, b) => parseInt(a) - parseInt(b)).forEach(laneId => {
+        const lane = document.createElement('div');
+        lane.className = 'lane';
+
+        const laneHeader = document.createElement('div');
+        laneHeader.className = 'lane-header';
+        laneHeader.textContent = getLaneName(laneId);
+
+        const laneContent = document.createElement('div');
+        laneContent.className = 'lane-content';
+
+        // Add start event for first lane
+        if (laneId === '1') {
+          const startEvent = document.createElement('div');
+          startEvent.className = 'event-circle';
+          startEvent.innerHTML = '▶';
+          startEvent.title = 'Start';
+          laneContent.appendChild(startEvent);
+        }
+
+        // Add steps
+        laneGroups[laneId].forEach((item, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('div');
+            arrow.className = 'bpmn-arrow';
+            arrow.innerHTML = '→';
+            laneContent.appendChild(arrow);
+          }
+
+          const step = document.createElement('div');
+          step.className = 'bpmn-step';
+          step.onclick = () => openModal(item.index);
+          step.innerHTML = `
+            <div class="bpmn-step-id">${item.process.process_step.split('_')[0]}</div>
+            <div class="bpmn-step-name">${item.process.process_step.split('_').slice(1).join(' ')}</div>
+          `;
+          laneContent.appendChild(step);
+        });
+
+        // Add end event for last lane
+        const sortedLanes = Object.keys(laneGroups).sort();
+        if (laneId === sortedLanes[sortedLanes.length - 1]) {
+          const arrow = document.createElement('div');
+          arrow.className = 'bpmn-arrow';
+          arrow.innerHTML = '→';
+          laneContent.appendChild(arrow);
+
+          const endEvent = document.createElement('div');
+          endEvent.className = 'event-circle event-end';
+          endEvent.innerHTML = '⬤';
+          endEvent.title = 'End';
+          laneContent.appendChild(endEvent);
+        }
+
+        lane.appendChild(laneHeader);
+        lane.appendChild(laneContent);
+        canvas.appendChild(lane);
+      });
+    }
+
+    // Get lane name
+    function getLaneName(laneId) {
+      // Find lane name from lanesData array
+      const lane = lanesData.find(l => {
+        // Check if any step in this lane matches the laneId
+        return l.steps && l.steps.some(step => {
+          const match = step.process_step.match(/^(\d+)\./);
+          return match && match[1] === laneId;
+        });
+      });
+      return lane ? lane.name : `Lane ${laneId}`;
+    }
+
+    // Format list items
+    function formatListItems(text) {
+      if (!text) return '<div class="list-items">-</div>';
+      
+      const items = text.split('|').map(item => item.trim()).filter(item => item);
+      if (items.length === 0) return '<div class="list-items">-</div>';
+      
+      return '<div class="list-items">' + 
+             items.map(item => `<div>${item}</div>`).join('') + 
+             '</div>';
+    }
+
+    // Open modal
+    function openModal(index) {
+      currentProcessIndex = index;
+      const process = processesData[index];
+      
+      document.getElementById('modalTitle').textContent = process.process_step;
+      document.getElementById('modalSubStep').textContent = process.sub_step;
+      
+      // Populate Current Process tab
+      document.getElementById('modalSubStepInput').value = process.sub_step || '';
+      document.getElementById('modalSupplierInput').value = process.supplier || '';
+      document.getElementById('modalInputInput').value = process.input || '';
+      document.getElementById('modalSystemsInput').value = process.systems_used || '';
+      document.getElementById('modalOutputInput').value = process.output || '';
+      document.getElementById('modalCustomerInput').value = process.customer || '';
+      document.getElementById('modalAHT').value = process.aht_mins || '';
+      document.getElementById('modalTAT').value = process.e2e_tat_mins || '';
+      document.getElementById('modalVolume').value = process.transaction_volume || '';
+      document.getElementById('modalPainPoints').value = process.pain_points || '';
+      document.getElementById('modalAdditionalComments').value = process.additional_comments || '';
+      
+      // Populate Automation Opportunities tab (now editable)
+      document.getElementById('automationSelected').checked = process.automation_selected || false;
+      document.getElementById('autoAutonomyLevel').value = process.autonomy_level || '';
+      document.getElementById('autoInputSource').value = process.input_source || '';
+      document.getElementById('autoAgentActions').value = process.agent_actions || '';
+      document.getElementById('autoAICapabilities').value = process.ai_capabilities || '';
+      document.getElementById('autoOutput').value = process.automation_output || '';
+      document.getElementById('autoHumanTouchpoint').value = process.human_touchpoint || '';
+      document.getElementById('autoHandoffTo').value = process.handoff_to || '';
+      
+      // Apply edited field styling
+      applyEditedFieldStyling(process);
+      
+      // Set autonomy badge
+      const badge = document.getElementById('autonomyBadge');
+      const autonomyLevel = process.autonomy_level || '';
+      if (autonomyLevel.includes('Fully')) {
+        badge.textContent = 'Fully Autonomous';
+        badge.className = 'autonomy-badge autonomy-fully';
+      } else if (autonomyLevel.includes('Semi')) {
+        badge.textContent = 'Semi Autonomous';
+        badge.className = 'autonomy-badge autonomy-semi';
+      } else {
+        badge.textContent = autonomyLevel || 'Not specified';
+        badge.className = 'autonomy-badge';
+      }
+      
+      document.getElementById('processModal').style.display = 'block';
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('processModal').style.display = 'none';
+      currentProcessIndex = -1;
+    }
+
+    // Update SIPOC field
+    function updateSIPOCField(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'sub_step') {
+        value = document.getElementById('modalSubStepInput').value;
+        // Update the modal subtitle
+        document.getElementById('modalSubStep').textContent = value;
+      } else if (field === 'supplier') {
+        value = document.getElementById('modalSupplierInput').value;
+      } else if (field === 'input') {
+        value = document.getElementById('modalInputInput').value;
+      } else if (field === 'systems_used') {
+        value = document.getElementById('modalSystemsInput').value;
+      } else if (field === 'output') {
+        value = document.getElementById('modalOutputInput').value;
+      } else if (field === 'customer') {
+        value = document.getElementById('modalCustomerInput').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+      renderTable(); // Refresh the table to show updated values
+    }
+
+    // Update metric
+    function updateMetric(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'aht_mins') {
+        value = document.getElementById('modalAHT').value;
+      } else if (field === 'e2e_tat_mins') {
+        value = document.getElementById('modalTAT').value;
+      } else if (field === 'transaction_volume') {
+        value = document.getElementById('modalVolume').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+    }
+
+    // Update pain points
+    function updatePainPoints() {
+      if (currentProcessIndex === -1) return;
+      
+      const painPoints = document.getElementById('modalPainPoints').value;
+      processesData[currentProcessIndex].pain_points = painPoints;
+      saveData();
+    }
+
+    // Save and close
+    function saveAndClose() {
+      saveData();
+      closeModal();
+    }
+
+    // Export data
+    function exportData() {
+      const dataStr = JSON.stringify(processesData, null, 2);
+      const dataBlob = new Blob([dataStr], {type: 'application/json'});
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mediacorp_sipoc_workflow_data.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Reset all data
+    function resetAllData() {
+      if (confirm('Are you sure you want to reset all data to original values? This will clear all edits and pain points.')) {
+        localStorage.removeItem('mediacorp_sipoc_processes');
+        location.reload();
+      }
+    }
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+      const modal = document.getElementById('processModal');
+      if (event.target == modal) {
+        closeModal();
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Initialize
+    loadSavedData();
+    renderTable();
+    renderBPMN();
+    updateStatistics();
+  </script>
+</body>
+</html>

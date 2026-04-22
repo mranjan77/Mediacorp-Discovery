@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="version" content="2.4.0">
+<meta name="last-updated" content="2026-04-18">
+<title>Mediacorp SIPOC Process Workflow - Lead Generation to Brief Intake (v2.4.0)</title>
+<!--
+  Version: 2.4.0
+  Last Updated: 2026-04-18
+  Changes:
+  - v2.4.0: Automation Opportunities now uses detail-grid/detail-label/detail-input classes (exact match with Process Information)
+  - v2.3.0: Improved Automation Opportunities layout - converted from table to grid matching Process Information style
+  - v2.2.0: Removed modal tabs, merged into single scrollable view
+  - v2.1.0: Fixed JavaScript syntax errors, balanced braces, proper function closures
+-->
+
+<style>
+  :root {
+    --mediacorp-red: #E31E24;
+    --mediacorp-orange: #FF6B35;
+    --mediacorp-dark: #1a1a1a;
+    --mediacorp-gray: #6c757d;
+    --mediacorp-light: #f8f9fa;
+    --mediacorp-red-light: #ff4d52;
+    --mediacorp-red-dark: #b81519;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, var(--mediacorp-dark) 0%, var(--mediacorp-red-dark) 100%);
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-logo {
+    position: absolute;
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .header-logo.left {
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-logo.right {
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-content {
+    text-align: center;
+    flex: 1;
+  }
+
+  h1 {
+    font-size: 2.2em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .subtitle {
+    font-size: 1em;
+    opacity: 0.9;
+  }
+
+  .tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 3px solid var(--mediacorp-red);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 15px 30px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .tab:last-child {
+    border-right: none;
+  }
+
+  .tab:hover {
+    background: #dee2e6;
+  }
+
+  .tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 3px solid var(--mediacorp-red);
+    margin-bottom: -3px;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .controls {
+    background: #f8f9fa;
+    padding: 15px 30px;
+    border-bottom: 2px solid #e9ecef;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .controls button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background: var(--mediacorp-red);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+
+  .controls button:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px 30px;
+    background: #f8f9fa;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .stat-value {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+  }
+
+  .stat-label {
+    color: #6c757d;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+
+  /* SIPOC Table Styles */
+  .workflow-container {
+    padding: 30px;
+    overflow-x: auto;
+  }
+
+  .sipoc-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .sipoc-table th {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sipoc-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: top;
+    font-size: 13px;
+  }
+
+  .sipoc-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sipoc-table tr:hover {
+    background: #f8f9fa;
+  }
+
+  .process-step {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .process-step:hover {
+    color: var(--mediacorp-red-dark);
+    text-decoration: underline;
+  }
+
+  .sub-step {
+    color: #6c757d;
+    font-size: 12px;
+    margin-top: 5px;
+  }
+
+  .list-items {
+    color: #495057;
+    line-height: 1.6;
+  }
+
+  .list-items div {
+    margin: 3px 0;
+    padding-left: 15px;
+    position: relative;
+  }
+
+  .list-items div:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--mediacorp-red);
+    font-weight: bold;
+  }
+
+  /* BPMN Styles */
+  .bpmn-container {
+    padding: 30px;
+    overflow-x: auto;
+    background: white;
+  }
+
+  .bpmn-canvas {
+    position: relative;
+    min-height: 800px;
+    margin: 0 auto;
+  }
+
+  .lane {
+    display: flex;
+    border-bottom: 2px solid #e9ecef;
+    min-height: 120px;
+  }
+
+  .lane:last-child {
+    border-bottom: none;
+  }
+
+  .lane-header {
+    width: 150px;
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    border-right: 3px solid var(--mediacorp-red);
+  }
+
+  .lane-content {
+    flex: 1;
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    align-items: center;
+    overflow-x: auto;
+  }
+
+  .bpmn-step {
+    min-width: 180px;
+    background: white;
+    border: 2px solid var(--mediacorp-red);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(227, 30, 36, 0.2);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .bpmn-step:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(227, 30, 36, 0.3);
+    border-color: var(--mediacorp-orange);
+  }
+
+  .bpmn-step-id {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 5px;
+  }
+
+  .bpmn-step-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mediacorp-dark);
+  }
+
+  .bpmn-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--mediacorp-red);
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .event-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--mediacorp-red);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .event-end {
+    border-width: 4px;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    animation: fadeIn 0.3s;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-content {
+    background: white;
+    margin: 2% auto;
+    padding: 0;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 1000px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 15px 15px 0 0;
+    position: relative;
+  }
+
+  .modal-header h2 {
+    font-size: 1.5em;
+    margin-bottom: 5px;
+  }
+
+  .modal-header .sub-step {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+  }
+
+  .close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    line-height: 1;
+  }
+
+  .close:hover {
+    transform: scale(1.2);
+  /* Modal Tabs */
+  .modal-tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  .modal-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .modal-tab:last-child {
+    border-right: none;
+  }
+
+  .modal-tab:hover {
+    background: #dee2e6;
+  }
+
+  .modal-tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 2px solid var(--mediacorp-red);
+    margin-bottom: -2px;
+  }
+
+  .modal-tab-content {
+    display: none;
+  }
+
+  .modal-tab-content.active {
+    display: block;
+  }
+
+  /* Automation Opportunity Styles */
+  .automation-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #fff5f5;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .automation-checkbox {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: var(--mediacorp-red);
+  }
+
+  .automation-header label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    cursor: pointer;
+  }
+
+  .autonomy-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .autonomy-fully {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .autonomy-semi {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .automation-field {
+    margin-bottom: 20px;
+  }
+
+  .automation-field-label {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .automation-field-value {
+    background: #f9fafb;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border-left: 3px solid var(--mediacorp-red);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #374151;
+  }
+
+  /* Automation Grid Styles - Matching Process Information Layout */
+  .automation-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 15px;
+  }
+
+  .automation-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 8px;
+  }
+
+  .auto-field-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .auto-field-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .auto-field-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .auto-field-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  /* Edited Field Indicator */
+  .field-edited {
+    border-color: #10b981 !important;
+    background: #f0fdf4;
+  }
+
+  .field-edited-badge {
+    display: inline-block;
+    background: #10b981;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 8px;
+    text-transform: uppercase;
+  }
+
+  }
+
+  .modal-body {
+    padding: 30px;
+  }
+
+  .modal-section {
+    margin-bottom: 25px;
+  }
+
+  .modal-section h3 {
+    color: var(--mediacorp-red);
+    margin-bottom: 15px;
+    font-size: 1.1em;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 8px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+  }
+
+  .detail-value {
+    color: #6b7280;
+  }
+
+  .detail-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .detail-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .detail-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .detail-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: #fff5f5;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .metric-input {
+    width: 100%;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+    border: 2px solid transparent;
+    background: transparent;
+    padding: 5px;
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
+
+  .metric-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .metric-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+  }
+
+  .pain-points-section {
+    margin-top: 20px;
+  }
+
+  .pain-points-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .pain-points-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .pain-points-textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  .modal-footer {
+    padding: 20px 30px;
+    background: #f9fafb;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    background: var(--mediacorp-red);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .btn-secondary {
+    background: #e9ecef;
+    color: #495057;
+  }
+
+  .btn-secondary:hover {
+    background: #dee2e6;
+  }
+
+  .save-indicator {
+    display: none;
+    color: #10b981;
+    font-size: 14px;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .save-indicator.show {
+    display: flex;
+  }
+
+  @media print {
+    body {
+      background: white;
+      padding: 0;
+    }
+    .controls, .modal, .tabs {
+      display: none !important;
+    }
+    .container {
+      box-shadow: none;
+    }
+    .tab-content {
+      display: block !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="mediacorp.png" alt="Mediacorp Logo" class="header-logo left" onerror="this.style.display='none'">
+      <div class="header-content">
+        <h1>Mediacorp Process Workflow <span style="font-size: 0.5em; color: #6c757d; font-weight: normal;">v2.4.0</span></h1>
+        <p class="subtitle">LeadGeneration - Interactive SIPOC & BPMN Process Documentation</p>
+      </div>
+      <img src="IBM.png" alt="IBM Logo" class="header-logo right" onerror="this.style.display='none'">
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('bpmn')">🔄 BPMN Process Flow</button>
+      <button class="tab" onclick="switchTab('sipoc')">📊 SIPOC Table View</button>
+    </div>
+
+    <div class="controls">
+      <button onclick="exportData()">💾 Export Data</button>
+      <button onclick="downloadCSV()">📥 Download CSV</button>
+      <button onclick="window.print()">🖨️ Print</button>
+      <button onclick="resetAllData()">↺ Reset All Data</button>
+      <div class="save-indicator" id="saveIndicator">
+        <span>✓</span>
+        <span>Changes saved</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card" style="border-left: 4px solid var(--mediacorp-red);">
+        <div class="stat-label" style="margin-bottom: 10px; font-size: 16px; font-weight: 600; color: var(--mediacorp-red);">Process Description</div>
+        <div style="color: #374151; font-size: 14px; line-height: 1.6;">
+          This workflow documents the end-to-end lead generation to brief intake process, covering lead capture, prospecting, marketing campaigns, research intelligence, qualification, assignment, and brief management activities. The process ensures systematic handling of leads from initial contact through to project brief submission.
+        </div>
+      </div>
+    </div>
+
+    <!-- BPMN Tab Content -->
+    <div id="bpmnTab" class="tab-content active">
+      <div class="bpmn-container">
+        <div class="bpmn-canvas" id="bpmnCanvas">
+          <!-- Will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SIPOC Tab Content -->
+    <div id="sipocTab" class="tab-content">
+      <div class="workflow-container">
+        <table class="sipoc-table">
+          <thead>
+            <tr>
+              <th style="width: 15%;">Process Step</th>
+              <th style="width: 15%;">Supplier</th>
+              <th style="width: 15%;">Input</th>
+              <th style="width: 15%;">Systems Used</th>
+              <th style="width: 20%;">Output</th>
+              <th style="width: 20%;">Customer</th>
+            </tr>
+          </thead>
+          <tbody id="processTableBody">
+            <!-- Will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="processModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">Process Details</h2>
+        <div class="sub-step" id="modalSubStep"></div>
+      </div>
+      
+      <!-- Modal Content (Single View) -->
+      <div class="modal-body">
+          <div class="modal-section">
+            <h3>📋 Process Information (Editable)</h3>
+          <div class="detail-grid">
+            <div class="detail-label">Sub-Step:</div>
+            <input type="text" class="detail-input" id="modalSubStepInput"
+                   onchange="updateSIPOCField('sub_step')"
+                   placeholder="Enter sub-step description">
+            
+            <div class="detail-label">Supplier:</div>
+            <textarea class="detail-textarea" id="modalSupplierInput"
+                      onchange="updateSIPOCField('supplier')"
+                      placeholder="Enter suppliers (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Input:</div>
+            <textarea class="detail-textarea" id="modalInputInput"
+                      onchange="updateSIPOCField('input')"
+                      placeholder="Enter inputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Systems Used:</div>
+            <textarea class="detail-textarea" id="modalSystemsInput"
+                      onchange="updateSIPOCField('systems_used')"
+                      placeholder="Enter systems (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Output:</div>
+            <textarea class="detail-textarea" id="modalOutputInput"
+                      onchange="updateSIPOCField('output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Customer:</div>
+            <textarea class="detail-textarea" id="modalCustomerInput"
+                      onchange="updateSIPOCField('customer')"
+                      placeholder="Enter customers (use | to separate multiple)"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3>📊 Performance Metrics (Editable)</h3>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">AHT (mins)</div>
+              <input type="number" class="metric-input" id="modalAHT" 
+                     onchange="updateMetric('aht_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">E2E TAT (mins)</div>
+              <input type="number" class="metric-input" id="modalTAT" 
+                     onchange="updateMetric('e2e_tat_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Monthly Volume</div>
+              <input type="number" class="metric-input" id="modalVolume" 
+                     onchange="updateMetric('transaction_volume')" 
+                     placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>⚠️ Pain Points & Issues</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalPainPoints"
+                    onchange="updateField('pain_points')"
+                    placeholder="Enter any pain points, bottlenecks, or issues related to this process step...&#10;&#10;Examples:&#10;- Manual data entry causing delays&#10;- System integration issues&#10;- High error rate&#10;- Resource constraints"></textarea>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>💬 Additional Comments</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalAdditionalComments"
+                    onchange="updateField('additional_comments')"
+                    placeholder="Enter any additional comments, observations, or notes about this process step..."></textarea>
+        </div>
+
+        <!-- Automation Opportunities Section -->
+        <div class="modal-section">
+          <h3>🤖 Automation Opportunities</h3>
+          <div class="automation-header">
+            <input type="checkbox" class="automation-checkbox" id="automationSelected" onchange="updateAutomationSelection()">
+            <label for="automationSelected">Select this process for automation</label>
+            <span class="autonomy-badge" id="autonomyBadge"></span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-label">🎯 Autonomy Level:</div>
+            <input type="text" class="detail-input" id="autoAutonomyLevel"
+                   onchange="updateAutomationField('autonomy_level')"
+                   placeholder="e.g., Fully_Autonomous, Semi_Autonomous">
+            
+            <div class="detail-label">📥 Input Source:</div>
+            <textarea class="detail-textarea" id="autoInputSource"
+                      onchange="updateAutomationField('input_source')"
+                      placeholder="Enter input sources (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">⚙️ Agent Actions:</div>
+            <textarea class="detail-textarea" id="autoAgentActions"
+                      onchange="updateAutomationField('agent_actions')"
+                      placeholder="Enter agent actions (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">🤖 AI Capabilities:</div>
+            <textarea class="detail-textarea" id="autoAICapabilities"
+                      onchange="updateAutomationField('ai_capabilities')"
+                      placeholder="Enter AI capabilities (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">📤 Output:</div>
+            <textarea class="detail-textarea" id="autoOutput"
+                      onchange="updateAutomationField('automation_output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">👤 Human Touchpoint:</div>
+            <textarea class="detail-textarea" id="autoHumanTouchpoint"
+                      onchange="updateAutomationField('human_touchpoint')"
+                      placeholder="Enter when human intervention is needed"></textarea>
+            
+            <div class="detail-label">🔄 Handoff To:</div>
+            <input type="text" class="detail-input" id="autoHandoffTo"
+                   onchange="updateAutomationField('handoff_to')"
+                   placeholder="Enter next agent or system">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="saveAndClose()">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize data from Python
+    let processesData = [
+  {
+    "process_step": "1.1_Capture_Web_Inquiries",
+    "process_lane": "Lead Capture",
+    "sub_step": "1.1_Capture_Web_Inquiries",
+    "supplier": "Website visitors|Digital campaigns",
+    "input": "Contact form submission|RFP inquiry",
+    "systems_used": "Website forms|SAP Funnel",
+    "output": "Lead record created",
+    "customer": "New Biz Team",
+    "aht_mins": "3",
+    "e2e_tat_mins": "10",
+    "transaction_volume": "250",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Website forms|Chat|RFP portal",
+    "agent_actions": "Auto-extract form data|Validate completeness|Enrich with IP/location data|Create CRM record|Trigger welcome email",
+    "ai_capabilities": "NLP for form parsing|Data validation|Auto-enrichment APIs",
+    "automation_output": "Lead record created",
+    "human_touchpoint": "None - Escalate only if data anomaly",
+    "handoff_to": "A2_Prospecting_Agent or A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.2_Log_Event_Leads",
+    "process_lane": "Lead Capture",
+    "sub_step": "1.2_Log_Event_Leads",
+    "supplier": "Event attendees|Conferences",
+    "input": "Business cards|Meeting notes|Event registrations",
+    "systems_used": "Office Tools|SAP Funnel",
+    "output": "Event lead logged",
+    "customer": "New Biz Team",
+    "aht_mins": "5",
+    "e2e_tat_mins": "30",
+    "transaction_volume": "100",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Semi_Autonomous",
+    "input_source": "Business cards|Event app|Meeting notes",
+    "agent_actions": "OCR business card scan|Extract contact details|Match to existing accounts|Create lead record|Tag event source",
+    "ai_capabilities": "OCR|Entity recognition|Account matching algorithm",
+    "automation_output": "Event lead logged",
+    "human_touchpoint": "Human review if low confidence match (<80%)",
+    "handoff_to": "A3_Research_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1.3_Process_Referrals",
+    "process_lane": "Lead Capture",
+    "sub_step": "1.3_Process_Referrals",
+    "supplier": "Existing clients|Partners|Employees",
+    "input": "Referral information|Contact details",
+    "systems_used": "SAP Funnel|Email",
+    "output": "Referral lead created",
+    "customer": "New Biz Team",
+    "aht_mins": "4",
+    "e2e_tat_mins": "20",
+    "transaction_volume": "100",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Referral emails|Partner portal|Employee submissions",
+    "agent_actions": "Parse referral info|Validate referrer relationship|Create lead with referral tag|Auto-thank referrer|Alert assigned rep",
+    "ai_capabilities": "Email parsing|Relationship graph analysis|Automated acknowledgment",
+    "automation_output": "Referral lead created",
+    "human_touchpoint": "None",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.1_Build_Target_List",
+    "process_lane": "Prospecting",
+    "sub_step": "2.1_Build_Target_List",
+    "supplier": "Commercial Planning|Nielsen data",
+    "input": "Industry reports|Competitor spend data|Market trends",
+    "systems_used": "Nielsen AQX|Office Tools",
+    "output": "Prioritized target account list",
+    "customer": "New Biz Team",
+    "aht_mins": "30",
+    "e2e_tat_mins": "1440",
+    "transaction_volume": "50",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Nielsen AQX|Industry databases|CRM history|Market signals",
+    "agent_actions": "Analyze market trends|Identify high-value sectors|Score accounts using lookalike models|Prioritize by propensity|Generate target list",
+    "ai_capabilities": "ML propensity modeling|Lookalike audience AI|Predictive scoring|Market trend analysis",
+    "automation_output": "Prioritized target account list",
+    "human_touchpoint": "Human review monthly for strategy alignment",
+    "handoff_to": "A2_Prospecting_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.2_Conduct_Cold_Outreach",
+    "process_lane": "Prospecting",
+    "sub_step": "2.2_Conduct_Cold_Outreach",
+    "supplier": "New Biz Team",
+    "input": "Target contact list|Call scripts",
+    "systems_used": "SAP Funnel|Phone|Office Tools",
+    "output": "Call logged|Interest level noted",
+    "customer": "New Biz Team",
+    "aht_mins": "8",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "200",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Semi_Autonomous",
+    "input_source": "Target list|Call scripts|Persona data",
+    "agent_actions": "Auto-dial with AI voice|Adapt script based on responses|Log call outcomes|Sentiment analysis|Book meetings if interest shown",
+    "ai_capabilities": "Conversational AI|Sentiment analysis|Call transcription|Meeting scheduler integration",
+    "automation_output": "Call logged|Interest level noted",
+    "human_touchpoint": "Human takeover if complex objection or hot lead",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2.3_Send_Prospecting_Emails",
+    "process_lane": "Prospecting",
+    "sub_step": "2.3_Send_Prospecting_Emails",
+    "supplier": "New Biz Team",
+    "input": "Email templates|Target contacts",
+    "systems_used": "SAP Funnel|Outlook|Office Tools",
+    "output": "Email sent|Response tracked",
+    "customer": "New Biz Team",
+    "aht_mins": "5",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "300",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Target contacts|Email templates|Engagement data",
+    "agent_actions": "Personalize emails using AI|Send at optimal time|Track engagement|A/B test subject lines|Auto-follow-up based on behavior",
+    "ai_capabilities": "NLP personalization|Send-time optimization|Engagement prediction|Auto-sequencing",
+    "automation_output": "Email sent|Response tracked",
+    "human_touchpoint": "None - Escalate only if reply indicates urgency",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.1_Design_EDM_Campaign",
+    "process_lane": "Marketing Campaign",
+    "sub_step": "3.1_Design_EDM_Campaign",
+    "supplier": "Trade Marketing|Creative team",
+    "input": "Campaign objectives|Target segments|Creative assets",
+    "systems_used": "Braze|Office Tools",
+    "output": "EDM campaign designed",
+    "customer": "Trade Marketing",
+    "aht_mins": "60",
+    "e2e_tat_mins": "4320",
+    "transaction_volume": "20",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Semi_Autonomous",
+    "input_source": "Campaign brief|Target segments|Past performance data",
+    "agent_actions": "Generate campaign variations using AI|Select optimal creative|Personalize by segment|Predict performance|Recommend send strategy",
+    "ai_capabilities": "Generative AI for creative|Performance prediction|Segment optimization",
+    "automation_output": "EDM campaign designed",
+    "human_touchpoint": "Human approval before major campaign launch",
+    "handoff_to": "A2_Prospecting_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.2_Execute_EDM_Send",
+    "process_lane": "Marketing Campaign",
+    "sub_step": "3.2_Execute_EDM_Send",
+    "supplier": "Trade Marketing",
+    "input": "Approved EDM|Target list",
+    "systems_used": "Braze",
+    "output": "EDM delivered|Open rates tracked",
+    "customer": "Trade Marketing",
+    "aht_mins": "10",
+    "e2e_tat_mins": "4320",
+    "transaction_volume": "20",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Approved campaign|Target list|Braze platform",
+    "agent_actions": "Deploy campaign|Monitor deliverability|Track real-time engagement|Adjust send timing if needed",
+    "ai_capabilities": "Real-time monitoring|Adaptive send-time optimization",
+    "automation_output": "EDM delivered|Open rates tracked",
+    "human_touchpoint": "None",
+    "handoff_to": "A2_Prospecting_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.3_Track_Engagement",
+    "process_lane": "Marketing Campaign",
+    "sub_step": "3.3_Track_Engagement",
+    "supplier": "Trade Marketing",
+    "input": "Email opens|Clicks|Responses",
+    "systems_used": "Braze|SAP Funnel",
+    "output": "Engagement report|Hot leads identified",
+    "customer": "New Biz Team",
+    "aht_mins": "15",
+    "e2e_tat_mins": "4320",
+    "transaction_volume": "20",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Email opens|Clicks|Website visits|Download events",
+    "agent_actions": "Score engagement using ML|Identify hot leads|Predict conversion probability|Trigger follow-up workflows",
+    "ai_capabilities": "ML engagement scoring|Behavioral analytics|Predictive lead scoring",
+    "automation_output": "Engagement report|Hot leads identified",
+    "human_touchpoint": "None",
+    "handoff_to": "A2_Prospecting_Agent or A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3.4_Follow_Up_Engaged_Leads",
+    "process_lane": "Marketing Campaign",
+    "sub_step": "3.4_Follow_Up_Engaged_Leads",
+    "supplier": "New Biz Team",
+    "input": "Engagement data|Hot lead list",
+    "systems_used": "SAP Funnel|Braze",
+    "output": "Follow-up contact made",
+    "customer": "New Biz Team",
+    "aht_mins": "10",
+    "e2e_tat_mins": "4320",
+    "transaction_volume": "140",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Hot lead alerts|Engagement data|Prospect profile",
+    "agent_actions": "Trigger personalized follow-up email|Schedule call if high intent|Route to human rep if urgent|Log all activities",
+    "ai_capabilities": "Intent prediction|Personalization engine|Automated routing",
+    "automation_output": "Follow-up contact made",
+    "human_touchpoint": "Escalate to human if lead requests immediate contact",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.1_Research_Company_Profile",
+    "process_lane": "Research Intelligence",
+    "sub_step": "4.1_Research_Company_Profile",
+    "supplier": "New Biz Team",
+    "input": "Company name|Industry",
+    "systems_used": "LinkedIn|Google|Company website|Office Tools",
+    "output": "Company profile document",
+    "customer": "New Biz Team",
+    "aht_mins": "12",
+    "e2e_tat_mins": "1440",
+    "transaction_volume": "500",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Company name|Domain|Industry",
+    "agent_actions": "Scrape company website|Pull LinkedIn data|Aggregate news|Analyze tech stack|Generate company summary",
+    "ai_capabilities": "Web scraping|NLP summarization|Tech stack detection|News aggregation APIs",
+    "automation_output": "Company profile document",
+    "human_touchpoint": "None",
+    "handoff_to": "A3_Research_Intelligence_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.2_Identify_Decision_Makers",
+    "process_lane": "Research Intelligence",
+    "sub_step": "4.2_Identify_Decision_Makers",
+    "supplier": "New Biz Team",
+    "input": "Company org chart|LinkedIn profiles",
+    "systems_used": "LinkedIn|Office Tools",
+    "output": "Decision maker contacts identified",
+    "customer": "New Biz Team",
+    "aht_mins": "8",
+    "e2e_tat_mins": "1440",
+    "transaction_volume": "500",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Company profile|LinkedIn|Org chart data",
+    "agent_actions": "Map organizational structure|Identify decision-makers by title|Find direct contacts|Score contact quality|Enrich with social data",
+    "ai_capabilities": "Org chart AI|Contact finder APIs|Social profiling|Role classification",
+    "automation_output": "Decision maker contacts identified",
+    "human_touchpoint": "None",
+    "handoff_to": "A3_Research_Intelligence_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.3_Analyze_Spend_Patterns",
+    "process_lane": "Research Intelligence",
+    "sub_step": "4.3_Analyze_Spend_Patterns",
+    "supplier": "Commercial Planning|New Biz",
+    "input": "Competitor intelligence|Industry benchmarks",
+    "systems_used": "Nielsen AQX|Nielsen Clear Decision",
+    "output": "Historical spend analysis|Budget potential",
+    "customer": "New Biz Team",
+    "aht_mins": "15",
+    "e2e_tat_mins": "1440",
+    "transaction_volume": "300",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Nielsen AQX data|Industry benchmarks|Company financials",
+    "agent_actions": "Analyze historical ad spend|Predict budget capacity|Benchmark against competitors|Identify spend trends|Estimate wallet share",
+    "ai_capabilities": "Spend analytics AI|Budget prediction model|Competitive benchmarking",
+    "automation_output": "Historical spend analysis|Budget potential",
+    "human_touchpoint": "None",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4.4_Check_Past_Interactions",
+    "process_lane": "Research Intelligence",
+    "sub_step": "4.4_Check_Past_Interactions",
+    "supplier": "New Biz Team",
+    "input": "CRM records|Past campaigns",
+    "systems_used": "SAP Funnel",
+    "output": "Historical relationship summary",
+    "customer": "New Biz Team",
+    "aht_mins": "5",
+    "e2e_tat_mins": "1440",
+    "transaction_volume": "400",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "CRM records|Email history|Meeting notes|Campaign data",
+    "agent_actions": "Aggregate all past interactions|Identify patterns|Summarize relationship health|Flag risks or opportunities|Generate timeline",
+    "ai_capabilities": "NLP for interaction analysis|Relationship scoring|Pattern recognition",
+    "automation_output": "Historical relationship summary",
+    "human_touchpoint": "None",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.1_Apply_BANT_Criteria",
+    "process_lane": "Qualification",
+    "sub_step": "5.1_Apply_BANT_Criteria",
+    "supplier": "New Biz Team",
+    "input": "Lead information|Research data",
+    "systems_used": "SAP Funnel|Office Tools",
+    "output": "BANT score (Budget|Authority|Need|Timeline)",
+    "customer": "New Biz Team",
+    "aht_mins": "8",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "400",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Lead data|Research reports|Engagement score",
+    "agent_actions": "Apply BANT framework|Score each dimension|Calculate overall qualification score|Recommend qualification decision",
+    "ai_capabilities": "ML-based BANT scoring|Multi-factor qualification model",
+    "automation_output": "BANT score (Budget|Authority|Need|Timeline)",
+    "human_touchpoint": "Human review if score is borderline (40-60%)",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.2_Validate_Budget_Authority",
+    "process_lane": "Qualification",
+    "sub_step": "5.2_Validate_Budget_Authority",
+    "supplier": "New Biz Team",
+    "input": "Contact info|Company research",
+    "systems_used": "SAP Funnel|Phone|Email",
+    "output": "Budget range confirmed|Decision maker validated",
+    "customer": "New Biz Team",
+    "aht_mins": "10",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "350",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Semi_Autonomous",
+    "input_source": "Contact info|Company research|Conversation transcripts",
+    "agent_actions": "Analyze conversation for budget signals|Validate authority via org chart|Cross-reference with spend analysis|Confirm budget range",
+    "ai_capabilities": "NLP conversation analysis|Authority validation algorithm",
+    "automation_output": "Budget range confirmed|Decision maker validated",
+    "human_touchpoint": "Human validation if budget >$500K or authority unclear",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.3_Assess_Need_Timeline",
+    "process_lane": "Qualification",
+    "sub_step": "5.3_Assess_Need_Timeline",
+    "supplier": "New Biz Team",
+    "input": "Conversation notes|Client inputs",
+    "systems_used": "SAP Funnel|Office Tools",
+    "output": "Need clarity|Timeline defined",
+    "customer": "New Biz Team",
+    "aht_mins": "12",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "350",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Semi_Autonomous",
+    "input_source": "Discovery notes|Client emails|Meeting transcripts",
+    "agent_actions": "Extract needs using NLP|Identify pain points|Determine urgency|Map to solution fit|Establish timeline",
+    "ai_capabilities": "NLP entity extraction|Intent classification|Timeline prediction",
+    "automation_output": "Need clarity|Timeline defined",
+    "human_touchpoint": "Human intervention if complex or custom requirements",
+    "handoff_to": "A4_Qualification_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5.4_Document_Qualification",
+    "process_lane": "Qualification",
+    "sub_step": "5.4_Document_Qualification",
+    "supplier": "New Biz Team Manager",
+    "input": "BANT assessment|Conversation summary",
+    "systems_used": "SAP Funnel",
+    "output": "Qualified status (Yes|No|Nurture)",
+    "customer": "New Biz Team Manager",
+    "aht_mins": "5",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "400",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "BANT score|Validation results|Need assessment",
+    "agent_actions": "Make qualification decision|Document rationale|Update lead status|Trigger routing workflow|Set nurture cadence if not ready",
+    "ai_capabilities": "Decision tree logic|Automated status updates|Routing rules engine",
+    "automation_output": "Qualified status (Yes|No|Nurture)",
+    "human_touchpoint": "Manager review if disqualified lead has high spend potential",
+    "handoff_to": "A5_Assignment_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.1_Review_Territory_Rules",
+    "process_lane": "Assignment",
+    "sub_step": "6.1_Review_Territory_Rules",
+    "supplier": "Sales Operations",
+    "input": "Qualified lead|Territory mapping|AE workload",
+    "systems_used": "SAP Funnel",
+    "output": "Recommended AE owner",
+    "customer": "Sales Operations",
+    "aht_mins": "3",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "350",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Qualified lead|Territory map|AE capacity|Win probability data",
+    "agent_actions": "Apply territory rules|Check AE workload|Predict AE-lead fit|Optimize assignment for conversion|Balance pipeline",
+    "ai_capabilities": "Territory logic|Workload balancing|ML-based AE-lead matching",
+    "automation_output": "Recommended AE owner",
+    "human_touchpoint": "None",
+    "handoff_to": "A5_Assignment_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.2_Assign_to_AE",
+    "process_lane": "Assignment",
+    "sub_step": "6.2_Assign_to_AE",
+    "supplier": "New Biz Team Manager",
+    "input": "Recommended owner|Lead details",
+    "systems_used": "SAP Funnel",
+    "output": "Lead assigned to Omnichannel Sales AE",
+    "customer": "New Biz Team Manager",
+    "aht_mins": "2",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "350",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Recommended AE|Lead details",
+    "agent_actions": "Assign lead to AE in CRM|Create task|Update dashboards|Log assignment rationale",
+    "ai_capabilities": "CRM workflow automation",
+    "automation_output": "Lead assigned to Omnichannel Sales AE",
+    "human_touchpoint": "None",
+    "handoff_to": "A5_Assignment_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6.3_Notify_AE",
+    "process_lane": "Assignment",
+    "sub_step": "6.3_Notify_AE",
+    "supplier": "SAP Funnel|Sales Operations",
+    "input": "Assigned lead record",
+    "systems_used": "SAP Funnel|Email|Outlook",
+    "output": "AE notified|Lead details shared",
+    "customer": "Omnichannel Sales AE",
+    "aht_mins": "1",
+    "e2e_tat_mins": "60",
+    "transaction_volume": "350",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Assigned lead|Lead intelligence|Research reports",
+    "agent_actions": "Generate personalized handoff summary|Include AI insights (talk tracks hot buttons)|Send via preferred channel|Create onboarding task",
+    "ai_capabilities": "NLP summarization|Personalization engine|Multi-channel notification",
+    "automation_output": "AE notified|Lead details shared",
+    "human_touchpoint": "None",
+    "handoff_to": "A6_Brief_Management_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.1_Schedule_Discovery_Call",
+    "process_lane": "Brief Management",
+    "sub_step": "7.1_Schedule_Discovery_Call",
+    "supplier": "Omnichannel Sales AE|Client",
+    "input": "Contact information|Availability",
+    "systems_used": "SAP Funnel|Outlook|Office Tools",
+    "output": "Discovery call scheduled",
+    "customer": "Client|AE",
+    "aht_mins": "10",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "300",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "AE calendar|Client availability|Lead details",
+    "agent_actions": "Find optimal meeting time|Send calendar invite|Add prep materials|Set reminders|Pre-populate meeting agenda",
+    "ai_capabilities": "Calendar AI|Scheduling optimization|Agenda generation",
+    "automation_output": "Discovery call scheduled",
+    "human_touchpoint": "None",
+    "handoff_to": "A6_Brief_Management_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.2_Conduct_Discovery_Meeting",
+    "process_lane": "Brief Management",
+    "sub_step": "7.2_Conduct_Discovery_Meeting",
+    "supplier": "Client|Omnichannel Sales AE",
+    "input": "Meeting agenda|Questions",
+    "systems_used": "SAP Funnel|Office Tools|Zoom",
+    "output": "Campaign objectives documented",
+    "customer": "AE",
+    "aht_mins": "45",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "300",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Semi_Autonomous",
+    "input_source": "Meeting agenda|Questions|Client data",
+    "agent_actions": "Join meeting as AI assistant|Transcribe in real-time|Extract key points|Identify requirements|Suggest follow-up questions|Generate summary",
+    "ai_capabilities": "Real-time transcription|NLP entity extraction|Meeting intelligence|Question suggestion",
+    "automation_output": "Campaign objectives documented",
+    "human_touchpoint": "Human (AE) leads meeting - AI assists and documents",
+    "handoff_to": "A6_Brief_Management_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.3_Capture_Brief_Details",
+    "process_lane": "Brief Management",
+    "sub_step": "7.3_Capture_Brief_Details",
+    "supplier": "Omnichannel Sales AE",
+    "input": "Client inputs|Campaign goals|Budget|Timeline",
+    "systems_used": "SAP Funnel|Office Tools",
+    "output": "Brief intake form completed",
+    "customer": "AE",
+    "aht_mins": "20",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "300",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Semi_Autonomous",
+    "input_source": "Meeting insights|Client inputs|CRM data",
+    "agent_actions": "Auto-populate brief form from meeting|Flag missing information|Suggest clarifying questions|Validate against past campaigns|Check feasibility",
+    "ai_capabilities": "Form auto-population|NLP extraction|Feasibility validation|Suggestion engine",
+    "automation_output": "Brief intake form completed",
+    "human_touchpoint": "Human review and final 20% completion",
+    "handoff_to": "A6_Brief_Management_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.4_Validate_Brief_Completeness",
+    "process_lane": "Brief Management",
+    "sub_step": "7.4_Validate_Brief_Completeness",
+    "supplier": "Omnichannel Sales AE",
+    "input": "Completed brief form",
+    "systems_used": "SAP Funnel|Office Tools",
+    "output": "Validated brief|Gap analysis",
+    "customer": "AE|Commercial Planning",
+    "aht_mins": "10",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "300",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Completed brief|Business rules|Historical data",
+    "agent_actions": "Check completeness|Validate budget feasibility|Flag inconsistencies|Benchmark against similar briefs|Score brief quality|Suggest improvements",
+    "ai_capabilities": "Completeness checker|Feasibility analyzer|Anomaly detection|Quality scoring",
+    "automation_output": "Validated brief|Gap analysis",
+    "human_touchpoint": "Human approval if quality score <70% or budget >$1M",
+    "handoff_to": "A6_Brief_Management_Agent",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "7.5_Submit_Brief_to_Planning",
+    "process_lane": "Brief Management",
+    "sub_step": "7.5_Submit_Brief_to_Planning",
+    "supplier": "Omnichannel Sales AE",
+    "input": "Validated brief|Client approval",
+    "systems_used": "SAP Funnel|Email",
+    "output": "Brief submitted for proposal development",
+    "customer": "Commercial Planning|Strategy Team",
+    "aht_mins": "5",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "300",
+    "pain_points": "",
+    "additional_comments": "",
+    "autonomy_level": "Fully_Autonomous",
+    "input_source": "Validated brief|Client approval",
+    "agent_actions": "Create project in planning system|Assign to planning team|Trigger proposal workflow|Set SLAs|Send notifications|Update pipeline",
+    "ai_capabilities": "Workflow orchestration|Project creation automation|SLA management",
+    "automation_output": "Brief submitted for proposal development",
+    "human_touchpoint": "None",
+    "handoff_to": "Planning_Agent (next process)",
+    "automation_selected": false,
+    "edited_fields": []
+  }
+];
+    let lanesData = [
+  {
+    "name": "Lead Capture",
+    "steps": [
+      {
+        "process_step": "1.1_Capture_Web_Inquiries",
+        "process_lane": "Lead Capture",
+        "sub_step": "1.1_Capture_Web_Inquiries",
+        "supplier": "Website visitors|Digital campaigns",
+        "input": "Contact form submission|RFP inquiry",
+        "systems_used": "Website forms|SAP Funnel",
+        "output": "Lead record created",
+        "customer": "New Biz Team",
+        "aht_mins": "3",
+        "e2e_tat_mins": "10",
+        "transaction_volume": "250",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Website forms|Chat|RFP portal",
+        "agent_actions": "Auto-extract form data|Validate completeness|Enrich with IP/location data|Create CRM record|Trigger welcome email",
+        "ai_capabilities": "NLP for form parsing|Data validation|Auto-enrichment APIs",
+        "automation_output": "Lead record created",
+        "human_touchpoint": "None - Escalate only if data anomaly",
+        "handoff_to": "A2_Prospecting_Agent or A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 0
+      },
+      {
+        "process_step": "1.2_Log_Event_Leads",
+        "process_lane": "Lead Capture",
+        "sub_step": "1.2_Log_Event_Leads",
+        "supplier": "Event attendees|Conferences",
+        "input": "Business cards|Meeting notes|Event registrations",
+        "systems_used": "Office Tools|SAP Funnel",
+        "output": "Event lead logged",
+        "customer": "New Biz Team",
+        "aht_mins": "5",
+        "e2e_tat_mins": "30",
+        "transaction_volume": "100",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Semi_Autonomous",
+        "input_source": "Business cards|Event app|Meeting notes",
+        "agent_actions": "OCR business card scan|Extract contact details|Match to existing accounts|Create lead record|Tag event source",
+        "ai_capabilities": "OCR|Entity recognition|Account matching algorithm",
+        "automation_output": "Event lead logged",
+        "human_touchpoint": "Human review if low confidence match (<80%)",
+        "handoff_to": "A3_Research_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 1
+      },
+      {
+        "process_step": "1.3_Process_Referrals",
+        "process_lane": "Lead Capture",
+        "sub_step": "1.3_Process_Referrals",
+        "supplier": "Existing clients|Partners|Employees",
+        "input": "Referral information|Contact details",
+        "systems_used": "SAP Funnel|Email",
+        "output": "Referral lead created",
+        "customer": "New Biz Team",
+        "aht_mins": "4",
+        "e2e_tat_mins": "20",
+        "transaction_volume": "100",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Referral emails|Partner portal|Employee submissions",
+        "agent_actions": "Parse referral info|Validate referrer relationship|Create lead with referral tag|Auto-thank referrer|Alert assigned rep",
+        "ai_capabilities": "Email parsing|Relationship graph analysis|Automated acknowledgment",
+        "automation_output": "Referral lead created",
+        "human_touchpoint": "None",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 2
+      }
+    ]
+  },
+  {
+    "name": "Prospecting",
+    "steps": [
+      {
+        "process_step": "2.1_Build_Target_List",
+        "process_lane": "Prospecting",
+        "sub_step": "2.1_Build_Target_List",
+        "supplier": "Commercial Planning|Nielsen data",
+        "input": "Industry reports|Competitor spend data|Market trends",
+        "systems_used": "Nielsen AQX|Office Tools",
+        "output": "Prioritized target account list",
+        "customer": "New Biz Team",
+        "aht_mins": "30",
+        "e2e_tat_mins": "1440",
+        "transaction_volume": "50",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Nielsen AQX|Industry databases|CRM history|Market signals",
+        "agent_actions": "Analyze market trends|Identify high-value sectors|Score accounts using lookalike models|Prioritize by propensity|Generate target list",
+        "ai_capabilities": "ML propensity modeling|Lookalike audience AI|Predictive scoring|Market trend analysis",
+        "automation_output": "Prioritized target account list",
+        "human_touchpoint": "Human review monthly for strategy alignment",
+        "handoff_to": "A2_Prospecting_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 3
+      },
+      {
+        "process_step": "2.2_Conduct_Cold_Outreach",
+        "process_lane": "Prospecting",
+        "sub_step": "2.2_Conduct_Cold_Outreach",
+        "supplier": "New Biz Team",
+        "input": "Target contact list|Call scripts",
+        "systems_used": "SAP Funnel|Phone|Office Tools",
+        "output": "Call logged|Interest level noted",
+        "customer": "New Biz Team",
+        "aht_mins": "8",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "200",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Semi_Autonomous",
+        "input_source": "Target list|Call scripts|Persona data",
+        "agent_actions": "Auto-dial with AI voice|Adapt script based on responses|Log call outcomes|Sentiment analysis|Book meetings if interest shown",
+        "ai_capabilities": "Conversational AI|Sentiment analysis|Call transcription|Meeting scheduler integration",
+        "automation_output": "Call logged|Interest level noted",
+        "human_touchpoint": "Human takeover if complex objection or hot lead",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 4
+      },
+      {
+        "process_step": "2.3_Send_Prospecting_Emails",
+        "process_lane": "Prospecting",
+        "sub_step": "2.3_Send_Prospecting_Emails",
+        "supplier": "New Biz Team",
+        "input": "Email templates|Target contacts",
+        "systems_used": "SAP Funnel|Outlook|Office Tools",
+        "output": "Email sent|Response tracked",
+        "customer": "New Biz Team",
+        "aht_mins": "5",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "300",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Target contacts|Email templates|Engagement data",
+        "agent_actions": "Personalize emails using AI|Send at optimal time|Track engagement|A/B test subject lines|Auto-follow-up based on behavior",
+        "ai_capabilities": "NLP personalization|Send-time optimization|Engagement prediction|Auto-sequencing",
+        "automation_output": "Email sent|Response tracked",
+        "human_touchpoint": "None - Escalate only if reply indicates urgency",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 5
+      }
+    ]
+  },
+  {
+    "name": "Marketing Campaign",
+    "steps": [
+      {
+        "process_step": "3.1_Design_EDM_Campaign",
+        "process_lane": "Marketing Campaign",
+        "sub_step": "3.1_Design_EDM_Campaign",
+        "supplier": "Trade Marketing|Creative team",
+        "input": "Campaign objectives|Target segments|Creative assets",
+        "systems_used": "Braze|Office Tools",
+        "output": "EDM campaign designed",
+        "customer": "Trade Marketing",
+        "aht_mins": "60",
+        "e2e_tat_mins": "4320",
+        "transaction_volume": "20",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Semi_Autonomous",
+        "input_source": "Campaign brief|Target segments|Past performance data",
+        "agent_actions": "Generate campaign variations using AI|Select optimal creative|Personalize by segment|Predict performance|Recommend send strategy",
+        "ai_capabilities": "Generative AI for creative|Performance prediction|Segment optimization",
+        "automation_output": "EDM campaign designed",
+        "human_touchpoint": "Human approval before major campaign launch",
+        "handoff_to": "A2_Prospecting_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 6
+      },
+      {
+        "process_step": "3.2_Execute_EDM_Send",
+        "process_lane": "Marketing Campaign",
+        "sub_step": "3.2_Execute_EDM_Send",
+        "supplier": "Trade Marketing",
+        "input": "Approved EDM|Target list",
+        "systems_used": "Braze",
+        "output": "EDM delivered|Open rates tracked",
+        "customer": "Trade Marketing",
+        "aht_mins": "10",
+        "e2e_tat_mins": "4320",
+        "transaction_volume": "20",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Approved campaign|Target list|Braze platform",
+        "agent_actions": "Deploy campaign|Monitor deliverability|Track real-time engagement|Adjust send timing if needed",
+        "ai_capabilities": "Real-time monitoring|Adaptive send-time optimization",
+        "automation_output": "EDM delivered|Open rates tracked",
+        "human_touchpoint": "None",
+        "handoff_to": "A2_Prospecting_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 7
+      },
+      {
+        "process_step": "3.3_Track_Engagement",
+        "process_lane": "Marketing Campaign",
+        "sub_step": "3.3_Track_Engagement",
+        "supplier": "Trade Marketing",
+        "input": "Email opens|Clicks|Responses",
+        "systems_used": "Braze|SAP Funnel",
+        "output": "Engagement report|Hot leads identified",
+        "customer": "New Biz Team",
+        "aht_mins": "15",
+        "e2e_tat_mins": "4320",
+        "transaction_volume": "20",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Email opens|Clicks|Website visits|Download events",
+        "agent_actions": "Score engagement using ML|Identify hot leads|Predict conversion probability|Trigger follow-up workflows",
+        "ai_capabilities": "ML engagement scoring|Behavioral analytics|Predictive lead scoring",
+        "automation_output": "Engagement report|Hot leads identified",
+        "human_touchpoint": "None",
+        "handoff_to": "A2_Prospecting_Agent or A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 8
+      },
+      {
+        "process_step": "3.4_Follow_Up_Engaged_Leads",
+        "process_lane": "Marketing Campaign",
+        "sub_step": "3.4_Follow_Up_Engaged_Leads",
+        "supplier": "New Biz Team",
+        "input": "Engagement data|Hot lead list",
+        "systems_used": "SAP Funnel|Braze",
+        "output": "Follow-up contact made",
+        "customer": "New Biz Team",
+        "aht_mins": "10",
+        "e2e_tat_mins": "4320",
+        "transaction_volume": "140",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Hot lead alerts|Engagement data|Prospect profile",
+        "agent_actions": "Trigger personalized follow-up email|Schedule call if high intent|Route to human rep if urgent|Log all activities",
+        "ai_capabilities": "Intent prediction|Personalization engine|Automated routing",
+        "automation_output": "Follow-up contact made",
+        "human_touchpoint": "Escalate to human if lead requests immediate contact",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 9
+      }
+    ]
+  },
+  {
+    "name": "Research Intelligence",
+    "steps": [
+      {
+        "process_step": "4.1_Research_Company_Profile",
+        "process_lane": "Research Intelligence",
+        "sub_step": "4.1_Research_Company_Profile",
+        "supplier": "New Biz Team",
+        "input": "Company name|Industry",
+        "systems_used": "LinkedIn|Google|Company website|Office Tools",
+        "output": "Company profile document",
+        "customer": "New Biz Team",
+        "aht_mins": "12",
+        "e2e_tat_mins": "1440",
+        "transaction_volume": "500",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Company name|Domain|Industry",
+        "agent_actions": "Scrape company website|Pull LinkedIn data|Aggregate news|Analyze tech stack|Generate company summary",
+        "ai_capabilities": "Web scraping|NLP summarization|Tech stack detection|News aggregation APIs",
+        "automation_output": "Company profile document",
+        "human_touchpoint": "None",
+        "handoff_to": "A3_Research_Intelligence_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 10
+      },
+      {
+        "process_step": "4.2_Identify_Decision_Makers",
+        "process_lane": "Research Intelligence",
+        "sub_step": "4.2_Identify_Decision_Makers",
+        "supplier": "New Biz Team",
+        "input": "Company org chart|LinkedIn profiles",
+        "systems_used": "LinkedIn|Office Tools",
+        "output": "Decision maker contacts identified",
+        "customer": "New Biz Team",
+        "aht_mins": "8",
+        "e2e_tat_mins": "1440",
+        "transaction_volume": "500",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Company profile|LinkedIn|Org chart data",
+        "agent_actions": "Map organizational structure|Identify decision-makers by title|Find direct contacts|Score contact quality|Enrich with social data",
+        "ai_capabilities": "Org chart AI|Contact finder APIs|Social profiling|Role classification",
+        "automation_output": "Decision maker contacts identified",
+        "human_touchpoint": "None",
+        "handoff_to": "A3_Research_Intelligence_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 11
+      },
+      {
+        "process_step": "4.3_Analyze_Spend_Patterns",
+        "process_lane": "Research Intelligence",
+        "sub_step": "4.3_Analyze_Spend_Patterns",
+        "supplier": "Commercial Planning|New Biz",
+        "input": "Competitor intelligence|Industry benchmarks",
+        "systems_used": "Nielsen AQX|Nielsen Clear Decision",
+        "output": "Historical spend analysis|Budget potential",
+        "customer": "New Biz Team",
+        "aht_mins": "15",
+        "e2e_tat_mins": "1440",
+        "transaction_volume": "300",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Nielsen AQX data|Industry benchmarks|Company financials",
+        "agent_actions": "Analyze historical ad spend|Predict budget capacity|Benchmark against competitors|Identify spend trends|Estimate wallet share",
+        "ai_capabilities": "Spend analytics AI|Budget prediction model|Competitive benchmarking",
+        "automation_output": "Historical spend analysis|Budget potential",
+        "human_touchpoint": "None",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 12
+      },
+      {
+        "process_step": "4.4_Check_Past_Interactions",
+        "process_lane": "Research Intelligence",
+        "sub_step": "4.4_Check_Past_Interactions",
+        "supplier": "New Biz Team",
+        "input": "CRM records|Past campaigns",
+        "systems_used": "SAP Funnel",
+        "output": "Historical relationship summary",
+        "customer": "New Biz Team",
+        "aht_mins": "5",
+        "e2e_tat_mins": "1440",
+        "transaction_volume": "400",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "CRM records|Email history|Meeting notes|Campaign data",
+        "agent_actions": "Aggregate all past interactions|Identify patterns|Summarize relationship health|Flag risks or opportunities|Generate timeline",
+        "ai_capabilities": "NLP for interaction analysis|Relationship scoring|Pattern recognition",
+        "automation_output": "Historical relationship summary",
+        "human_touchpoint": "None",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 13
+      }
+    ]
+  },
+  {
+    "name": "Qualification",
+    "steps": [
+      {
+        "process_step": "5.1_Apply_BANT_Criteria",
+        "process_lane": "Qualification",
+        "sub_step": "5.1_Apply_BANT_Criteria",
+        "supplier": "New Biz Team",
+        "input": "Lead information|Research data",
+        "systems_used": "SAP Funnel|Office Tools",
+        "output": "BANT score (Budget|Authority|Need|Timeline)",
+        "customer": "New Biz Team",
+        "aht_mins": "8",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "400",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Lead data|Research reports|Engagement score",
+        "agent_actions": "Apply BANT framework|Score each dimension|Calculate overall qualification score|Recommend qualification decision",
+        "ai_capabilities": "ML-based BANT scoring|Multi-factor qualification model",
+        "automation_output": "BANT score (Budget|Authority|Need|Timeline)",
+        "human_touchpoint": "Human review if score is borderline (40-60%)",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 14
+      },
+      {
+        "process_step": "5.2_Validate_Budget_Authority",
+        "process_lane": "Qualification",
+        "sub_step": "5.2_Validate_Budget_Authority",
+        "supplier": "New Biz Team",
+        "input": "Contact info|Company research",
+        "systems_used": "SAP Funnel|Phone|Email",
+        "output": "Budget range confirmed|Decision maker validated",
+        "customer": "New Biz Team",
+        "aht_mins": "10",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "350",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Semi_Autonomous",
+        "input_source": "Contact info|Company research|Conversation transcripts",
+        "agent_actions": "Analyze conversation for budget signals|Validate authority via org chart|Cross-reference with spend analysis|Confirm budget range",
+        "ai_capabilities": "NLP conversation analysis|Authority validation algorithm",
+        "automation_output": "Budget range confirmed|Decision maker validated",
+        "human_touchpoint": "Human validation if budget >$500K or authority unclear",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 15
+      },
+      {
+        "process_step": "5.3_Assess_Need_Timeline",
+        "process_lane": "Qualification",
+        "sub_step": "5.3_Assess_Need_Timeline",
+        "supplier": "New Biz Team",
+        "input": "Conversation notes|Client inputs",
+        "systems_used": "SAP Funnel|Office Tools",
+        "output": "Need clarity|Timeline defined",
+        "customer": "New Biz Team",
+        "aht_mins": "12",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "350",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Semi_Autonomous",
+        "input_source": "Discovery notes|Client emails|Meeting transcripts",
+        "agent_actions": "Extract needs using NLP|Identify pain points|Determine urgency|Map to solution fit|Establish timeline",
+        "ai_capabilities": "NLP entity extraction|Intent classification|Timeline prediction",
+        "automation_output": "Need clarity|Timeline defined",
+        "human_touchpoint": "Human intervention if complex or custom requirements",
+        "handoff_to": "A4_Qualification_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 16
+      },
+      {
+        "process_step": "5.4_Document_Qualification",
+        "process_lane": "Qualification",
+        "sub_step": "5.4_Document_Qualification",
+        "supplier": "New Biz Team Manager",
+        "input": "BANT assessment|Conversation summary",
+        "systems_used": "SAP Funnel",
+        "output": "Qualified status (Yes|No|Nurture)",
+        "customer": "New Biz Team Manager",
+        "aht_mins": "5",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "400",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "BANT score|Validation results|Need assessment",
+        "agent_actions": "Make qualification decision|Document rationale|Update lead status|Trigger routing workflow|Set nurture cadence if not ready",
+        "ai_capabilities": "Decision tree logic|Automated status updates|Routing rules engine",
+        "automation_output": "Qualified status (Yes|No|Nurture)",
+        "human_touchpoint": "Manager review if disqualified lead has high spend potential",
+        "handoff_to": "A5_Assignment_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 17
+      }
+    ]
+  },
+  {
+    "name": "Assignment",
+    "steps": [
+      {
+        "process_step": "6.1_Review_Territory_Rules",
+        "process_lane": "Assignment",
+        "sub_step": "6.1_Review_Territory_Rules",
+        "supplier": "Sales Operations",
+        "input": "Qualified lead|Territory mapping|AE workload",
+        "systems_used": "SAP Funnel",
+        "output": "Recommended AE owner",
+        "customer": "Sales Operations",
+        "aht_mins": "3",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "350",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Qualified lead|Territory map|AE capacity|Win probability data",
+        "agent_actions": "Apply territory rules|Check AE workload|Predict AE-lead fit|Optimize assignment for conversion|Balance pipeline",
+        "ai_capabilities": "Territory logic|Workload balancing|ML-based AE-lead matching",
+        "automation_output": "Recommended AE owner",
+        "human_touchpoint": "None",
+        "handoff_to": "A5_Assignment_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 18
+      },
+      {
+        "process_step": "6.2_Assign_to_AE",
+        "process_lane": "Assignment",
+        "sub_step": "6.2_Assign_to_AE",
+        "supplier": "New Biz Team Manager",
+        "input": "Recommended owner|Lead details",
+        "systems_used": "SAP Funnel",
+        "output": "Lead assigned to Omnichannel Sales AE",
+        "customer": "New Biz Team Manager",
+        "aht_mins": "2",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "350",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Recommended AE|Lead details",
+        "agent_actions": "Assign lead to AE in CRM|Create task|Update dashboards|Log assignment rationale",
+        "ai_capabilities": "CRM workflow automation",
+        "automation_output": "Lead assigned to Omnichannel Sales AE",
+        "human_touchpoint": "None",
+        "handoff_to": "A5_Assignment_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 19
+      },
+      {
+        "process_step": "6.3_Notify_AE",
+        "process_lane": "Assignment",
+        "sub_step": "6.3_Notify_AE",
+        "supplier": "SAP Funnel|Sales Operations",
+        "input": "Assigned lead record",
+        "systems_used": "SAP Funnel|Email|Outlook",
+        "output": "AE notified|Lead details shared",
+        "customer": "Omnichannel Sales AE",
+        "aht_mins": "1",
+        "e2e_tat_mins": "60",
+        "transaction_volume": "350",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Assigned lead|Lead intelligence|Research reports",
+        "agent_actions": "Generate personalized handoff summary|Include AI insights (talk tracks hot buttons)|Send via preferred channel|Create onboarding task",
+        "ai_capabilities": "NLP summarization|Personalization engine|Multi-channel notification",
+        "automation_output": "AE notified|Lead details shared",
+        "human_touchpoint": "None",
+        "handoff_to": "A6_Brief_Management_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 20
+      }
+    ]
+  },
+  {
+    "name": "Brief Management",
+    "steps": [
+      {
+        "process_step": "7.1_Schedule_Discovery_Call",
+        "process_lane": "Brief Management",
+        "sub_step": "7.1_Schedule_Discovery_Call",
+        "supplier": "Omnichannel Sales AE|Client",
+        "input": "Contact information|Availability",
+        "systems_used": "SAP Funnel|Outlook|Office Tools",
+        "output": "Discovery call scheduled",
+        "customer": "Client|AE",
+        "aht_mins": "10",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "300",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "AE calendar|Client availability|Lead details",
+        "agent_actions": "Find optimal meeting time|Send calendar invite|Add prep materials|Set reminders|Pre-populate meeting agenda",
+        "ai_capabilities": "Calendar AI|Scheduling optimization|Agenda generation",
+        "automation_output": "Discovery call scheduled",
+        "human_touchpoint": "None",
+        "handoff_to": "A6_Brief_Management_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 21
+      },
+      {
+        "process_step": "7.2_Conduct_Discovery_Meeting",
+        "process_lane": "Brief Management",
+        "sub_step": "7.2_Conduct_Discovery_Meeting",
+        "supplier": "Client|Omnichannel Sales AE",
+        "input": "Meeting agenda|Questions",
+        "systems_used": "SAP Funnel|Office Tools|Zoom",
+        "output": "Campaign objectives documented",
+        "customer": "AE",
+        "aht_mins": "45",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "300",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Semi_Autonomous",
+        "input_source": "Meeting agenda|Questions|Client data",
+        "agent_actions": "Join meeting as AI assistant|Transcribe in real-time|Extract key points|Identify requirements|Suggest follow-up questions|Generate summary",
+        "ai_capabilities": "Real-time transcription|NLP entity extraction|Meeting intelligence|Question suggestion",
+        "automation_output": "Campaign objectives documented",
+        "human_touchpoint": "Human (AE) leads meeting - AI assists and documents",
+        "handoff_to": "A6_Brief_Management_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 22
+      },
+      {
+        "process_step": "7.3_Capture_Brief_Details",
+        "process_lane": "Brief Management",
+        "sub_step": "7.3_Capture_Brief_Details",
+        "supplier": "Omnichannel Sales AE",
+        "input": "Client inputs|Campaign goals|Budget|Timeline",
+        "systems_used": "SAP Funnel|Office Tools",
+        "output": "Brief intake form completed",
+        "customer": "AE",
+        "aht_mins": "20",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "300",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Semi_Autonomous",
+        "input_source": "Meeting insights|Client inputs|CRM data",
+        "agent_actions": "Auto-populate brief form from meeting|Flag missing information|Suggest clarifying questions|Validate against past campaigns|Check feasibility",
+        "ai_capabilities": "Form auto-population|NLP extraction|Feasibility validation|Suggestion engine",
+        "automation_output": "Brief intake form completed",
+        "human_touchpoint": "Human review and final 20% completion",
+        "handoff_to": "A6_Brief_Management_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 23
+      },
+      {
+        "process_step": "7.4_Validate_Brief_Completeness",
+        "process_lane": "Brief Management",
+        "sub_step": "7.4_Validate_Brief_Completeness",
+        "supplier": "Omnichannel Sales AE",
+        "input": "Completed brief form",
+        "systems_used": "SAP Funnel|Office Tools",
+        "output": "Validated brief|Gap analysis",
+        "customer": "AE|Commercial Planning",
+        "aht_mins": "10",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "300",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Completed brief|Business rules|Historical data",
+        "agent_actions": "Check completeness|Validate budget feasibility|Flag inconsistencies|Benchmark against similar briefs|Score brief quality|Suggest improvements",
+        "ai_capabilities": "Completeness checker|Feasibility analyzer|Anomaly detection|Quality scoring",
+        "automation_output": "Validated brief|Gap analysis",
+        "human_touchpoint": "Human approval if quality score <70% or budget >$1M",
+        "handoff_to": "A6_Brief_Management_Agent",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 24
+      },
+      {
+        "process_step": "7.5_Submit_Brief_to_Planning",
+        "process_lane": "Brief Management",
+        "sub_step": "7.5_Submit_Brief_to_Planning",
+        "supplier": "Omnichannel Sales AE",
+        "input": "Validated brief|Client approval",
+        "systems_used": "SAP Funnel|Email",
+        "output": "Brief submitted for proposal development",
+        "customer": "Commercial Planning|Strategy Team",
+        "aht_mins": "5",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "300",
+        "pain_points": "",
+        "additional_comments": "",
+        "autonomy_level": "Fully_Autonomous",
+        "input_source": "Validated brief|Client approval",
+        "agent_actions": "Create project in planning system|Assign to planning team|Trigger proposal workflow|Set SLAs|Send notifications|Update pipeline",
+        "ai_capabilities": "Workflow orchestration|Project creation automation|SLA management",
+        "automation_output": "Brief submitted for proposal development",
+        "human_touchpoint": "None",
+        "handoff_to": "Planning_Agent (next process)",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 25
+      }
+    ]
+  }
+];
+    let currentProcessIndex = -1;
+
+    // Load saved data from localStorage
+    function loadSavedData() {
+      const saved = localStorage.getItem('mediacorp_sipoc_processes_leadgeneration_v2');
+      if (saved) {
+        try {
+          const savedData = JSON.parse(saved);
+          // Merge saved data with current data to preserve automation fields
+          processesData = processesData.map((process, index) => {
+            const savedProcess = savedData[index] || {};
+            return {
+              ...process,  // Keep all original fields including automation
+              ...savedProcess,  // Override with saved edits
+              // Ensure automation fields are never overwritten by old saves
+              autonomy_level: process.autonomy_level,
+              input_source: process.input_source,
+              agent_actions: process.agent_actions,
+              ai_capabilities: process.ai_capabilities,
+              automation_output: process.automation_output,
+              human_touchpoint: process.human_touchpoint,
+              handoff_to: process.handoff_to,
+              // But keep the automation_selected flag from saved data
+              automation_selected: savedProcess.automation_selected || false
+            };
+          });
+          console.log('Loaded saved data from localStorage (v2)');
+        } catch (e) {
+          console.error('Error loading saved data:', e);
+        }
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('mediacorp_sipoc_processes_leadgeneration_v2', JSON.stringify(processesData));
+      showSaveIndicator();
+      updateStatistics();
+    }
+
+    // Show save indicator
+    function showSaveIndicator() {
+      const indicator = document.getElementById('saveIndicator');
+      indicator.classList.add('show');
+      setTimeout(() => {
+        indicator.classList.remove('show');
+      }, 2000);
+    }
+
+    // Update statistics (placeholder for future enhancements)
+    function updateStatistics() {
+      // Statistics are now static in HTML
+      // This function is kept for future dynamic updates if needed
+    }
+
+    // Switch tabs
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+
+      // Show selected tab
+      if (tabName === 'bpmn') {
+        document.getElementById('bpmnTab').classList.add('active');
+        document.querySelectorAll('.tab')[0].classList.add('active');
+      } else if (tabName === 'sipoc') {
+        document.getElementById('sipocTab').classList.add('active');
+        document.querySelectorAll('.tab')[1].classList.add('active');
+      }
+    }
+
+    // Update automation selection
+    function updateAutomationSelection() {
+      if (currentProcessIndex === -1) return;
+      
+      const checked = document.getElementById('automationSelected').checked;
+      processesData[currentProcessIndex].automation_selected = checked;
+      
+      saveData();
+    }
+
+    // Update automation field
+    function updateAutomationField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementId = 'auto' + fieldName.split('_').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1)
+      ).join('');
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Update generic field (for pain_points and additional_comments)
+    function updateField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementMap = {
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      const elementId = elementMap[fieldName];
+      if (!elementId) return;
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Mark field as edited
+    function markFieldAsEdited(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const process = processesData[currentProcessIndex];
+      if (!process.edited_fields) {
+        process.edited_fields = [];
+      }
+      
+      if (!process.edited_fields.includes(fieldName)) {
+        process.edited_fields.push(fieldName);
+      }
+    }
+
+    // Apply edited field styling
+    function applyEditedFieldStyling(process) {
+      if (!process.edited_fields || process.edited_fields.length === 0) return;
+      
+      // Map field names to element IDs
+      const fieldElementMap = {
+        'autonomy_level': 'autoAutonomyLevel',
+        'input_source': 'autoInputSource',
+        'agent_actions': 'autoAgentActions',
+        'ai_capabilities': 'autoAICapabilities',
+        'automation_output': 'autoOutput',
+        'human_touchpoint': 'autoHumanTouchpoint',
+        'handoff_to': 'autoHandoffTo',
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      // Apply styling to edited fields
+      process.edited_fields.forEach(fieldName => {
+        const elementId = fieldElementMap[fieldName];
+        if (elementId) {
+          const element = document.getElementById(elementId);
+          if (element) {
+            element.classList.add('field-edited');
+          }
+        }
+      });
+    }
+
+    // Render SIPOC table
+    function renderTable() {
+      const tbody = document.getElementById('processTableBody');
+      tbody.innerHTML = '';
+
+      processesData.forEach((process, index) => {
+        const row = document.createElement('tr');
+        
+        const stepCell = document.createElement('td');
+        stepCell.innerHTML = `
+          <div class="process-step" onclick="openModal(${index})">
+            ${process.process_step}
+          </div>
+          <div class="sub-step">${process.sub_step}</div>
+        `;
+        
+        const supplierCell = document.createElement('td');
+        supplierCell.innerHTML = formatListItems(process.supplier);
+        
+        const inputCell = document.createElement('td');
+        inputCell.innerHTML = formatListItems(process.input);
+        
+        const systemsCell = document.createElement('td');
+        systemsCell.innerHTML = formatListItems(process.systems_used);
+        
+        const outputCell = document.createElement('td');
+        outputCell.innerHTML = formatListItems(process.output);
+        
+        const customerCell = document.createElement('td');
+        customerCell.innerHTML = formatListItems(process.customer);
+        
+        row.appendChild(stepCell);
+        row.appendChild(supplierCell);
+        row.appendChild(inputCell);
+        row.appendChild(systemsCell);
+        row.appendChild(outputCell);
+        row.appendChild(customerCell);
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    // Render BPMN flow
+    function renderBPMN() {
+      const canvas = document.getElementById('bpmnCanvas');
+      canvas.innerHTML = '';
+
+      // Group processes by lane
+      const laneGroups = {};
+      processesData.forEach((process, index) => {
+        const match = process.process_step.match(/^(\d+)\./);
+        if (match) {
+          const laneId = match[1];
+          if (!laneGroups[laneId]) {
+            laneGroups[laneId] = [];
+          }
+          laneGroups[laneId].push({ process, index });
+        }
+      });
+
+      // Render each lane (sort numerically)
+      Object.keys(laneGroups).sort((a, b) => parseInt(a) - parseInt(b)).forEach(laneId => {
+        const lane = document.createElement('div');
+        lane.className = 'lane';
+
+        const laneHeader = document.createElement('div');
+        laneHeader.className = 'lane-header';
+        laneHeader.textContent = getLaneName(laneId);
+
+        const laneContent = document.createElement('div');
+        laneContent.className = 'lane-content';
+
+        // Add start event for first lane
+        if (laneId === '1') {
+          const startEvent = document.createElement('div');
+          startEvent.className = 'event-circle';
+          startEvent.innerHTML = '▶';
+          startEvent.title = 'Start';
+          laneContent.appendChild(startEvent);
+        }
+
+        // Add steps
+        laneGroups[laneId].forEach((item, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('div');
+            arrow.className = 'bpmn-arrow';
+            arrow.innerHTML = '→';
+            laneContent.appendChild(arrow);
+          }
+
+          const step = document.createElement('div');
+          step.className = 'bpmn-step';
+          step.onclick = () => openModal(item.index);
+          step.innerHTML = `
+            <div class="bpmn-step-id">${item.process.process_step.split('_')[0]}</div>
+            <div class="bpmn-step-name">${item.process.process_step.split('_').slice(1).join(' ')}</div>
+          `;
+          laneContent.appendChild(step);
+        });
+
+        // Add end event for last lane
+        const sortedLanes = Object.keys(laneGroups).sort();
+        if (laneId === sortedLanes[sortedLanes.length - 1]) {
+          const arrow = document.createElement('div');
+          arrow.className = 'bpmn-arrow';
+          arrow.innerHTML = '→';
+          laneContent.appendChild(arrow);
+
+          const endEvent = document.createElement('div');
+          endEvent.className = 'event-circle event-end';
+          endEvent.innerHTML = '⬤';
+          endEvent.title = 'End';
+          laneContent.appendChild(endEvent);
+        }
+
+        lane.appendChild(laneHeader);
+        lane.appendChild(laneContent);
+        canvas.appendChild(lane);
+      });
+    }
+
+    // Get lane name
+    function getLaneName(laneId) {
+      // Find lane name from lanesData array
+      const lane = lanesData.find(l => {
+        // Check if any step in this lane matches the laneId
+        return l.steps && l.steps.some(step => {
+          const match = step.process_step.match(/^(\d+)\./);
+          return match && match[1] === laneId;
+        });
+      });
+      return lane ? lane.name : `Lane ${laneId}`;
+    }
+
+    // Format list items
+    function formatListItems(text) {
+      if (!text) return '<div class="list-items">-</div>';
+      
+      const items = text.split('|').map(item => item.trim()).filter(item => item);
+      if (items.length === 0) return '<div class="list-items">-</div>';
+      
+      return '<div class="list-items">' + 
+             items.map(item => `<div>${item}</div>`).join('') + 
+             '</div>';
+    }
+
+    // Open modal
+    function openModal(index) {
+      currentProcessIndex = index;
+      const process = processesData[index];
+      
+      document.getElementById('modalTitle').textContent = process.process_step;
+      document.getElementById('modalSubStep').textContent = process.sub_step;
+      
+      // Populate Current Process tab
+      document.getElementById('modalSubStepInput').value = process.sub_step || '';
+      document.getElementById('modalSupplierInput').value = process.supplier || '';
+      document.getElementById('modalInputInput').value = process.input || '';
+      document.getElementById('modalSystemsInput').value = process.systems_used || '';
+      document.getElementById('modalOutputInput').value = process.output || '';
+      document.getElementById('modalCustomerInput').value = process.customer || '';
+      document.getElementById('modalAHT').value = process.aht_mins || '';
+      document.getElementById('modalTAT').value = process.e2e_tat_mins || '';
+      document.getElementById('modalVolume').value = process.transaction_volume || '';
+      document.getElementById('modalPainPoints').value = process.pain_points || '';
+      document.getElementById('modalAdditionalComments').value = process.additional_comments || '';
+      
+      // Populate Automation Opportunities tab (now editable)
+      document.getElementById('automationSelected').checked = process.automation_selected || false;
+      document.getElementById('autoAutonomyLevel').value = process.autonomy_level || '';
+      document.getElementById('autoInputSource').value = process.input_source || '';
+      document.getElementById('autoAgentActions').value = process.agent_actions || '';
+      document.getElementById('autoAICapabilities').value = process.ai_capabilities || '';
+      document.getElementById('autoOutput').value = process.automation_output || '';
+      document.getElementById('autoHumanTouchpoint').value = process.human_touchpoint || '';
+      document.getElementById('autoHandoffTo').value = process.handoff_to || '';
+      
+      // Apply edited field styling
+      applyEditedFieldStyling(process);
+      
+      // Set autonomy badge
+      const badge = document.getElementById('autonomyBadge');
+      const autonomyLevel = process.autonomy_level || '';
+      if (autonomyLevel.includes('Fully')) {
+        badge.textContent = 'Fully Autonomous';
+        badge.className = 'autonomy-badge autonomy-fully';
+      } else if (autonomyLevel.includes('Semi')) {
+        badge.textContent = 'Semi Autonomous';
+        badge.className = 'autonomy-badge autonomy-semi';
+      } else {
+        badge.textContent = autonomyLevel || 'Not specified';
+        badge.className = 'autonomy-badge';
+      }
+      
+      document.getElementById('processModal').style.display = 'block';
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('processModal').style.display = 'none';
+      currentProcessIndex = -1;
+    }
+
+    // Update SIPOC field
+    function updateSIPOCField(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'sub_step') {
+        value = document.getElementById('modalSubStepInput').value;
+        // Update the modal subtitle
+        document.getElementById('modalSubStep').textContent = value;
+      } else if (field === 'supplier') {
+        value = document.getElementById('modalSupplierInput').value;
+      } else if (field === 'input') {
+        value = document.getElementById('modalInputInput').value;
+      } else if (field === 'systems_used') {
+        value = document.getElementById('modalSystemsInput').value;
+      } else if (field === 'output') {
+        value = document.getElementById('modalOutputInput').value;
+      } else if (field === 'customer') {
+        value = document.getElementById('modalCustomerInput').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+      renderTable(); // Refresh the table to show updated values
+    }
+
+    // Update metric
+    function updateMetric(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'aht_mins') {
+        value = document.getElementById('modalAHT').value;
+      } else if (field === 'e2e_tat_mins') {
+        value = document.getElementById('modalTAT').value;
+      } else if (field === 'transaction_volume') {
+        value = document.getElementById('modalVolume').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+    }
+
+    // Update pain points
+    function updatePainPoints() {
+      if (currentProcessIndex === -1) return;
+      
+      const painPoints = document.getElementById('modalPainPoints').value;
+      processesData[currentProcessIndex].pain_points = painPoints;
+      saveData();
+    }
+
+    // Convert data to CSV format
+    function convertToCSV(data) {
+      const headers = [
+        'Process_Lane',
+        'Process_Step',
+        'Sub_Step',
+        'Supplier',
+        'Input',
+        'Systems_Used',
+        'Output_Current',
+        'Customer',
+        'AHT_mins',
+        'E2E_TAT_mins',
+        'Transaction_Volume_per_month',
+        'Autonomy_Level',
+        'Input_Source',
+        'Agent_Actions',
+        'AI_Capabilities',
+        'Human_Touchpoint',
+        'Handoff_To',
+        'Pain_Points',
+        'Additional_Comments'
+      ];
+      
+      // Create CSV header row
+      let csv = headers.join(',') + '\n';
+      
+      // Add data rows
+      data.forEach(process => {
+        const row = [
+          process.process_lane || '',
+          process.process_step || '',
+          process.sub_step || '',
+          process.supplier || '',
+          process.input || '',
+          process.systems_used || '',
+          process.output || '',
+          process.customer || '',
+          process.aht_mins || '',
+          process.e2e_tat_mins || '',
+          process.transaction_volume || '',
+          process.autonomy_level || '',
+          process.input_source || '',
+          process.agent_actions || '',
+          process.ai_capabilities || '',
+          process.human_touchpoint || '',
+          process.handoff_to || '',
+          process.pain_points || '',
+          process.additional_comments || ''
+        ].map(field => {
+          // Escape quotes and wrap in quotes if contains comma, newline, or quote
+          const fieldStr = String(field);
+          if (fieldStr.includes(',') || fieldStr.includes('\n') || fieldStr.includes('"')) {
+            return '"' + fieldStr.replace(/"/g, '""') + '"';
+          }
+          return fieldStr;
+        });
+        
+        csv += row.join(',') + '\n';
+      });
+      
+      return csv;
+    }
+
+    // Export data to CSV
+    function exportToCSV() {
+      const csvContent = convertToCSV(processesData);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      
+      // Get process name from subtitle
+      const subtitleElement = document.querySelector('.subtitle');
+      let processName = 'process_data';
+      
+      if (subtitleElement) {
+        // Extract process name from subtitle text
+        const subtitleText = subtitleElement.textContent;
+        // Remove common suffixes and clean up
+        processName = subtitleText
+          .replace(/\s*-\s*Interactive SIPOC & BPMN Process Documentation/i, '')
+          .replace(/\s*-\s*SIPOC.*$/i, '')
+          .replace(/[^a-zA-Z0-9\s]/g, '')
+          .trim()
+          .replace(/\s+/g, '_');
+      }
+      
+      // Use consistent filename (no timestamp) to overwrite previous version
+      link.download = `${processName}.csv`;
+      
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      console.log(`CSV exported successfully: ${processName}.csv`);
+    }
+
+    // Save and close
+    function saveAndClose() {
+      saveData();
+      closeModal();
+      
+      // Show success message
+      const message = document.createElement('div');
+      message.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 10000;
+        font-weight: 600;
+      `;
+      message.textContent = '✅ Data saved successfully!';
+      document.body.appendChild(message);
+      
+      setTimeout(() => {
+        message.style.transition = 'opacity 0.5s';
+        message.style.opacity = '0';
+        setTimeout(() => message.remove(), 500);
+      }, 3000);
+    }
+
+    // Export data to JSON
+    function exportData() {
+      const dataStr = JSON.stringify(processesData, null, 2);
+      const dataBlob = new Blob([dataStr], {type: 'application/json'});
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mediacorp_sipoc_workflow_data.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Download data as CSV
+    function downloadCSV() {
+      // Define CSV headers based on the data structure
+      const headers = [
+        'Process Step',
+        'Sub Step',
+        'Supplier',
+        'Input',
+        'Systems Used',
+        'Output',
+        'Customer',
+        'AHT (mins)',
+        'E2E TAT (mins)',
+        'Transaction Volume',
+        'Pain Points',
+        'Additional Comments',
+        'Autonomy Level',
+        'Input Source',
+        'Agent Actions',
+        'AI Capabilities',
+        'Automation Output',
+        'Human Touchpoint',
+        'Handoff To',
+        'Automation Selected'
+      ];
+
+      // Convert data to CSV rows
+      const csvRows = [headers.join(',')];
+      
+      processesData.forEach(process => {
+        const row = [
+          escapeCsvValue(process.process_step || ''),
+          escapeCsvValue(process.sub_step || ''),
+          escapeCsvValue(process.supplier || ''),
+          escapeCsvValue(process.input || ''),
+          escapeCsvValue(process.systems_used || ''),
+          escapeCsvValue(process.output || ''),
+          escapeCsvValue(process.customer || ''),
+          escapeCsvValue(process.aht_mins || ''),
+          escapeCsvValue(process.e2e_tat_mins || ''),
+          escapeCsvValue(process.transaction_volume || ''),
+          escapeCsvValue(process.pain_points || ''),
+          escapeCsvValue(process.additional_comments || ''),
+          escapeCsvValue(process.autonomy_level || ''),
+          escapeCsvValue(process.input_source || ''),
+          escapeCsvValue(process.agent_actions || ''),
+          escapeCsvValue(process.ai_capabilities || ''),
+          escapeCsvValue(process.automation_output || ''),
+          escapeCsvValue(process.human_touchpoint || ''),
+          escapeCsvValue(process.handoff_to || ''),
+          escapeCsvValue(process.automation_selected ? 'Yes' : 'No')
+        ];
+        csvRows.push(row.join(','));
+      });
+
+      // Create CSV content
+      const csvContent = csvRows.join('\n');
+      
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mediacorp_sipoc_workflow_data.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Helper function to escape CSV values
+    function escapeCsvValue(value) {
+      if (value === null || value === undefined) {
+        return '';
+      }
+      const stringValue = String(value);
+      // If value contains comma, newline, or double quote, wrap in quotes and escape quotes
+      if (stringValue.includes(',') || stringValue.includes('\n') || stringValue.includes('"')) {
+        return '"' + stringValue.replace(/"/g, '""') + '"';
+      }
+      return stringValue;
+    }
+
+    // Reset all data
+    function resetAllData() {
+      if (confirm('Are you sure you want to reset all data to original values? This will clear all edits and pain points.')) {
+        localStorage.removeItem('mediacorp_sipoc_processes');
+        location.reload();
+      }
+    }
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+      const modal = document.getElementById('processModal');
+      if (event.target == modal) {
+        closeModal();
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Initialize
+    loadSavedData();
+    renderTable();
+    renderBPMN();
+    updateStatistics();
+  </script>
+</body>
+</html>
