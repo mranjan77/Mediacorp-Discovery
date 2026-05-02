@@ -1,0 +1,4242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="version" content="2.4.0">
+<meta name="last-updated" content="2026-04-18">
+<title>Mediacorp SIPOC Process Workflow - Lead Generation to Brief Intake (v2.4.0)</title>
+<!--
+  Version: 2.4.0
+  Last Updated: 2026-04-18
+  Changes:
+  - v2.4.0: Automation Opportunities now uses detail-grid/detail-label/detail-input classes (exact match with Process Information)
+  - v2.3.0: Improved Automation Opportunities layout - converted from table to grid matching Process Information style
+  - v2.2.0: Removed modal tabs, merged into single scrollable view
+  - v2.1.0: Fixed JavaScript syntax errors, balanced braces, proper function closures
+-->
+
+<style>
+  :root {
+    --mediacorp-red: #E31E24;
+    --mediacorp-orange: #FF6B35;
+    --mediacorp-dark: #1a1a1a;
+    --mediacorp-gray: #6c757d;
+    --mediacorp-light: #f8f9fa;
+    --mediacorp-red-light: #ff4d52;
+    --mediacorp-red-dark: #b81519;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, var(--mediacorp-dark) 0%, var(--mediacorp-red-dark) 100%);
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-logo {
+    position: absolute;
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .header-logo.left {
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-logo.right {
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .header-content {
+    text-align: center;
+    flex: 1;
+  }
+
+  h1 {
+    font-size: 2.2em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .subtitle {
+    font-size: 1em;
+    opacity: 0.9;
+  }
+
+  .tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 3px solid var(--mediacorp-red);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 15px 30px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .tab:last-child {
+    border-right: none;
+  }
+
+  .tab:hover {
+    background: #dee2e6;
+  }
+
+  .tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 3px solid var(--mediacorp-red);
+    margin-bottom: -3px;
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  .controls {
+    background: #f8f9fa;
+    padding: 15px 30px;
+    border-bottom: 2px solid #e9ecef;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .controls button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background: var(--mediacorp-red);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+
+  .controls button:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px 30px;
+    background: #f8f9fa;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .stat-value {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+  }
+
+  .stat-label {
+    color: #6c757d;
+    margin-top: 5px;
+    font-size: 14px;
+  }
+
+  /* SIPOC Table Styles */
+  .workflow-container {
+    padding: 30px;
+    overflow-x: auto;
+  }
+
+  .sipoc-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .sipoc-table th {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sipoc-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: top;
+    font-size: 13px;
+  }
+
+  .sipoc-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sipoc-table tr:hover {
+    background: #f8f9fa;
+  }
+
+  .process-step {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .process-step:hover {
+    color: var(--mediacorp-red-dark);
+    text-decoration: underline;
+  }
+
+  .sub-step {
+    color: #6c757d;
+    font-size: 12px;
+    margin-top: 5px;
+  }
+
+  .list-items {
+    color: #495057;
+    line-height: 1.6;
+  }
+
+  .list-items div {
+    margin: 3px 0;
+    padding-left: 15px;
+    position: relative;
+  }
+
+  .list-items div:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--mediacorp-red);
+    font-weight: bold;
+  }
+
+  /* BPMN Styles */
+  .bpmn-container {
+    padding: 30px;
+    overflow-x: auto;
+    background: white;
+  }
+
+  .bpmn-canvas {
+    position: relative;
+    min-height: 800px;
+    margin: 0 auto;
+  }
+
+  .lane {
+    display: flex;
+    border-bottom: 2px solid #e9ecef;
+    min-height: 120px;
+  }
+
+  .lane:last-child {
+    border-bottom: none;
+  }
+
+  .lane-header {
+    width: 150px;
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    border-right: 3px solid var(--mediacorp-red);
+  }
+
+  .lane-content {
+    flex: 1;
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    align-items: center;
+    overflow-x: auto;
+  }
+
+  .bpmn-step {
+    min-width: 180px;
+    background: white;
+    border: 2px solid var(--mediacorp-red);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(227, 30, 36, 0.2);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .bpmn-step:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(227, 30, 36, 0.3);
+    border-color: var(--mediacorp-orange);
+  }
+
+  .bpmn-step-id {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 5px;
+  }
+
+  .bpmn-step-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mediacorp-dark);
+  }
+
+  .bpmn-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--mediacorp-red);
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .event-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--mediacorp-red);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--mediacorp-red);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .event-end {
+    border-width: 4px;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    animation: fadeIn 0.3s;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-content {
+    background: white;
+    margin: 2% auto;
+    padding: 0;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 1000px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+    color: white;
+    padding: 25px 30px;
+    border-radius: 15px 15px 0 0;
+    position: relative;
+  }
+
+  .modal-header h2 {
+    font-size: 1.5em;
+    margin-bottom: 5px;
+  }
+
+  .modal-header .sub-step {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+  }
+
+  .close {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    line-height: 1;
+  }
+
+  .close:hover {
+    transform: scale(1.2);
+  /* Modal Tabs */
+  .modal-tabs {
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  .modal-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: #e9ecef;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    transition: all 0.3s;
+    border-right: 1px solid #dee2e6;
+  }
+
+  .modal-tab:last-child {
+    border-right: none;
+  }
+
+  .modal-tab:hover {
+    background: #dee2e6;
+  }
+
+  .modal-tab.active {
+    background: white;
+    color: var(--mediacorp-red);
+    border-bottom: 2px solid var(--mediacorp-red);
+    margin-bottom: -2px;
+  }
+
+  .modal-tab-content {
+    display: none;
+  }
+
+  .modal-tab-content.active {
+    display: block;
+  }
+
+  /* Automation Opportunity Styles */
+  .automation-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #fff5f5;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .automation-checkbox {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: var(--mediacorp-red);
+  }
+
+  .automation-header label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    cursor: pointer;
+  }
+
+  .autonomy-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .autonomy-fully {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .autonomy-semi {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .automation-field {
+    margin-bottom: 20px;
+  }
+
+  .automation-field-label {
+    font-weight: 600;
+    color: var(--mediacorp-red);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .automation-field-value {
+    background: #f9fafb;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border-left: 3px solid var(--mediacorp-red);
+    font-size: 13px;
+    line-height: 1.6;
+    color: #374151;
+  }
+
+  /* Automation Grid Styles - Matching Process Information Layout */
+  .automation-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 15px;
+  }
+
+  .automation-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 8px;
+  }
+
+  .auto-field-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .auto-field-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .auto-field-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .auto-field-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .auto-field-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  /* Edited Field Indicator */
+  .field-edited {
+    border-color: #10b981 !important;
+    background: #f0fdf4;
+  }
+
+  .field-edited-badge {
+    display: inline-block;
+    background: #10b981;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 8px;
+    text-transform: uppercase;
+  }
+
+  }
+
+  .modal-body {
+    padding: 30px;
+  }
+
+  .modal-section {
+    margin-bottom: 25px;
+  }
+
+  .modal-section h3 {
+    color: var(--mediacorp-red);
+    margin-bottom: 15px;
+    font-size: 1.1em;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 8px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 15px;
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--mediacorp-dark);
+  }
+
+  .detail-value {
+    color: #6b7280;
+  }
+
+  .detail-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .detail-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .detail-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #374151;
+    background: transparent;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .detail-textarea:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .detail-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: #fff5f5;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--mediacorp-red);
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .metric-input {
+    width: 100%;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--mediacorp-red);
+    border: 2px solid transparent;
+    background: transparent;
+    padding: 5px;
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
+
+  .metric-input:hover {
+    border-color: var(--mediacorp-red-light);
+    background: white;
+  }
+
+  .metric-input:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    background: white;
+  }
+
+  .pain-points-section {
+    margin-top: 20px;
+  }
+
+  .pain-points-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    transition: all 0.3s;
+  }
+
+  .pain-points-textarea:focus {
+    outline: none;
+    border-color: var(--mediacorp-red);
+    box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.1);
+  }
+
+  .pain-points-textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  /* Insights Section Styles */
+  .insights-section {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+  }
+
+  .insight-card {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid;
+  }
+
+  .insight-card.observations {
+    border-left-color: #3b82f6;
+  }
+
+  .insight-card.risks {
+    border-left-color: #f59e0b;
+  }
+
+  .insight-card.automation {
+    border-left-color: #10b981;
+  }
+
+  .insight-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .insight-card-header .icon {
+    font-size: 18px;
+  }
+
+  .insight-card.observations .insight-card-header {
+    color: #3b82f6;
+  }
+
+  .insight-card.risks .insight-card-header {
+    color: #f59e0b;
+  }
+
+  .insight-card.automation .insight-card-header {
+    color: #10b981;
+  }
+
+  .insight-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .insight-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 14px;
+    color: #374151;
+    line-height: 1.5;
+  }
+
+  .insight-list li:last-child {
+    border-bottom: none;
+  }
+
+  .insight-list li::before {
+    content: "•";
+    color: inherit;
+    font-weight: bold;
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+    padding-right: 0.5em;
+  }
+
+  .insight-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 5px;
+  }
+
+  .insight-badge.high {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .insight-badge.medium {
+    background: #fef3c7;
+    color: #d97706;
+  }
+
+  .insight-badge.low {
+    background: #dbeafe;
+    color: #2563eb;
+  }
+
+  .no-insights {
+    color: #9ca3af;
+    font-style: italic;
+    padding: 10px 0;
+  }
+
+  .modal-footer {
+    padding: 20px 30px;
+    background: #f9fafb;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    background: var(--mediacorp-red);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--mediacorp-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(227, 30, 36, 0.3);
+  }
+
+  .btn-secondary {
+    background: #e9ecef;
+    color: #495057;
+  }
+
+  .btn-secondary:hover {
+    background: #dee2e6;
+  }
+
+  .save-indicator {
+    display: none;
+    color: #10b981;
+    font-size: 14px;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .save-indicator.show {
+    display: flex;
+  }
+
+  @media print {
+    body {
+      background: white;
+      padding: 0;
+    }
+    .controls, .modal, .tabs {
+      display: none !important;
+    }
+    .container {
+      box-shadow: none;
+    }
+    .tab-content {
+      display: block !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="mediacorp.png" alt="Mediacorp Logo" class="header-logo left" onerror="this.style.display='none'">
+      <div class="header-content">
+        <h1>Mediacorp Process Workflow <span style="font-size: 0.5em; color: #6c757d; font-weight: normal;">v2.4.0</span></h1>
+        <p class="subtitle">IP-ledsponsorships2 - Interactive SIPOC & BPMN Process Documentation</p>
+      </div>
+      <img src="IBM.png" alt="IBM Logo" class="header-logo right" onerror="this.style.display='none'">
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('bpmn')">🔄 BPMN Process Flow</button>
+      <button class="tab" onclick="switchTab('sipoc')">📊 SIPOC Table View</button>
+    </div>
+
+    <div class="controls">
+      <button onclick="exportData()">💾 Export Data</button>
+      <button onclick="downloadCSV()">📥 Download CSV</button>
+      <button onclick="window.print()">🖨️ Print</button>
+      <button onclick="resetAllData()">↺ Reset All Data</button>
+      <div class="save-indicator" id="saveIndicator">
+        <span>✓</span>
+        <span>Changes saved</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card" style="border-left: 4px solid var(--mediacorp-red);">
+        <div class="stat-label" style="margin-bottom: 10px; font-size: 16px; font-weight: 600; color: var(--mediacorp-red);">Process Description</div>
+        <div style="color: #374151; font-size: 14px; line-height: 1.6;">
+          This workflow documents the end-to-end lead generation to brief intake process, covering lead capture, prospecting, marketing campaigns, research intelligence, qualification, assignment, and brief management activities. The process ensures systematic handling of leads from initial contact through to project brief submission.
+        </div>
+      </div>
+    </div>
+
+    <!-- BPMN Tab Content -->
+    <div id="bpmnTab" class="tab-content active">
+      <div class="bpmn-container">
+        <div class="bpmn-canvas" id="bpmnCanvas">
+          <!-- Will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SIPOC Tab Content -->
+    <div id="sipocTab" class="tab-content">
+      <div class="workflow-container">
+        <table class="sipoc-table">
+          <thead>
+            <tr>
+              <th style="width: 15%;">Process Step</th>
+              <th style="width: 15%;">Supplier</th>
+              <th style="width: 15%;">Input</th>
+              <th style="width: 15%;">Systems Used</th>
+              <th style="width: 20%;">Output</th>
+              <th style="width: 20%;">Customer</th>
+            </tr>
+          </thead>
+          <tbody id="processTableBody">
+            <!-- Will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="processModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">Process Details</h2>
+        <div class="sub-step" id="modalSubStep"></div>
+      </div>
+      
+      <!-- Modal Content (Single View) -->
+      <div class="modal-body">
+          <div class="modal-section">
+            <h3>📋 Process Information (Editable)</h3>
+          <div class="detail-grid">
+            <div class="detail-label">Sub-Step:</div>
+            <input type="text" class="detail-input" id="modalSubStepInput"
+                   onchange="updateSIPOCField('sub_step')"
+                   placeholder="Enter sub-step description">
+            
+            <div class="detail-label">Supplier:</div>
+            <textarea class="detail-textarea" id="modalSupplierInput"
+                      onchange="updateSIPOCField('supplier')"
+                      placeholder="Enter suppliers (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Input:</div>
+            <textarea class="detail-textarea" id="modalInputInput"
+                      onchange="updateSIPOCField('input')"
+                      placeholder="Enter inputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Systems Used:</div>
+            <textarea class="detail-textarea" id="modalSystemsInput"
+                      onchange="updateSIPOCField('systems_used')"
+                      placeholder="Enter systems (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Output:</div>
+            <textarea class="detail-textarea" id="modalOutputInput"
+                      onchange="updateSIPOCField('output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">Customer:</div>
+            <textarea class="detail-textarea" id="modalCustomerInput"
+                      onchange="updateSIPOCField('customer')"
+                      placeholder="Enter customers (use | to separate multiple)"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3>📊 Performance Metrics (Editable)</h3>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">AHT (mins)</div>
+              <input type="number" class="metric-input" id="modalAHT" 
+                     onchange="updateMetric('aht_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">E2E TAT (mins)</div>
+              <input type="number" class="metric-input" id="modalTAT" 
+                     onchange="updateMetric('e2e_tat_mins')" 
+                     placeholder="0">
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Monthly Volume</div>
+              <input type="number" class="metric-input" id="modalVolume" 
+                     onchange="updateMetric('transaction_volume')" 
+                     placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>⚠️ Pain Points & Issues</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalPainPoints"
+                    onchange="updateField('pain_points')"
+                    placeholder="Enter any pain points, bottlenecks, or issues related to this process step...&#10;&#10;Examples:&#10;- Manual data entry causing delays&#10;- System integration issues&#10;- High error rate&#10;- Resource constraints"></textarea>
+        </div>
+
+        <div class="modal-section pain-points-section">
+          <h3>💬 Additional Comments</h3>
+          <textarea class="pain-points-textarea"
+                    id="modalAdditionalComments"
+                    onchange="updateField('additional_comments')"
+                    placeholder="Enter any additional comments, observations, or notes about this process step..."></textarea>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="modal-section insights-section">
+          <h3>💡 Insights</h3>
+          <div class="insights-grid" id="insightsContainer">
+            <!-- Observations Card -->
+            <div class="insight-card observations">
+              <div class="insight-card-header">
+                <span class="icon">📌</span>
+                <span>Key Observations</span>
+              </div>
+              <ul class="insight-list" id="observationsList">
+                <li class="no-insights">Analyzing process data...</li>
+              </ul>
+            </div>
+
+            <!-- Risks Card -->
+            <div class="insight-card risks">
+              <div class="insight-card-header">
+                <span class="icon">⚠️</span>
+                <span>Identified Risks</span>
+              </div>
+              <ul class="insight-list" id="risksList">
+                <li class="no-insights">Analyzing process data...</li>
+              </ul>
+            </div>
+
+            <!-- Automation Opportunities Card -->
+            <div class="insight-card automation">
+              <div class="insight-card-header">
+                <span class="icon">⚙️</span>
+                <span>Automation Opportunities</span>
+              </div>
+              <ul class="insight-list" id="automationOpportunitiesList">
+                <li class="no-insights">Analyzing process data...</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ESSA Section -->
+        <div class="modal-section">
+          <h3>🎯 ESSA Opportunities (Eliminate, Standardize, Simplify, Automate)</h3>
+          <div class="detail-grid">
+            <div class="detail-label">📂 ESSA Category:</div>
+            <input type="text" class="detail-input" id="essaCategory"
+                   onchange="updateESSAField('essa_category')"
+                   placeholder="e.g., Automate, Simplify, Eliminate">
+            
+            <div class="detail-label">💡 ESSA Opportunity:</div>
+            <textarea class="detail-textarea" id="essaOpportunity"
+                      onchange="updateESSAField('essa_opportunity')"
+                      placeholder="Describe the improvement opportunity"></textarea>
+            
+            <div class="detail-label">🔧 Key Actions:</div>
+            <textarea class="detail-textarea" id="keyActions"
+                      onchange="updateESSAField('key_actions')"
+                      placeholder="List the key actions required to implement this opportunity"></textarea>
+            
+            <div class="detail-label">📈 Impact:</div>
+            <textarea class="detail-textarea" id="impact"
+                      onchange="updateESSAField('impact')"
+                      placeholder="Describe the expected impact (time savings, quality improvements, etc.)"></textarea>
+            
+            <div class="detail-label">⭐ Priority:</div>
+            <select class="detail-input" id="priority" onchange="updateESSAField('priority')">
+              <option value="">Select Priority</option>
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Automation Opportunities Section -->
+        <div class="modal-section">
+          <h3>🤖 Automation Opportunities</h3>
+          <div class="automation-header">
+            <input type="checkbox" class="automation-checkbox" id="automationSelected" onchange="updateAutomationSelection()">
+            <label for="automationSelected">Select this process for automation</label>
+            <span class="autonomy-badge" id="autonomyBadge"></span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-label">🎯 Autonomy Level:</div>
+            <input type="text" class="detail-input" id="autoAutonomyLevel"
+                   onchange="updateAutomationField('autonomy_level')"
+                   placeholder="e.g., Fully_Autonomous, Semi_Autonomous">
+            
+            <div class="detail-label">📥 Input Source:</div>
+            <textarea class="detail-textarea" id="autoInputSource"
+                      onchange="updateAutomationField('input_source')"
+                      placeholder="Enter input sources (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">⚙️ Agent Actions:</div>
+            <textarea class="detail-textarea" id="autoAgentActions"
+                      onchange="updateAutomationField('agent_actions')"
+                      placeholder="Enter agent actions (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">🤖 AI Capabilities:</div>
+            <textarea class="detail-textarea" id="autoAICapabilities"
+                      onchange="updateAutomationField('ai_capabilities')"
+                      placeholder="Enter AI capabilities (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">📤 Output:</div>
+            <textarea class="detail-textarea" id="autoOutput"
+                      onchange="updateAutomationField('automation_output')"
+                      placeholder="Enter outputs (use | to separate multiple)"></textarea>
+            
+            <div class="detail-label">👤 Human Touchpoint:</div>
+            <textarea class="detail-textarea" id="autoHumanTouchpoint"
+                      onchange="updateAutomationField('human_touchpoint')"
+                      placeholder="Enter when human intervention is needed"></textarea>
+            
+            <div class="detail-label">🔄 Handoff To:</div>
+            <input type="text" class="detail-input" id="autoHandoffTo"
+                   onchange="updateAutomationField('handoff_to')"
+                   placeholder="Enter next agent or system">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="saveAndClose()">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize data from Python
+    let processesData = [
+  {
+    "process_step": "1. Identification of sponsor-ready IP",
+    "process_lane": "Identification of sponsor-ready IP",
+    "sub_step": "1.1 IP Inventory Scan - Review upcoming content slate for commercial potential",
+    "level_1": "1. Identification of sponsor-ready IP",
+    "level_2": "1.1 IP Inventory Scan",
+    "activity": "Review upcoming content slate for commercial potential",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Content Teams",
+    "input": "Content production schedule",
+    "systems_used": "Office Tools; Email",
+    "output": "IP shortlist for evaluation",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "120",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-ICSCE-005: Manual tracking of OG Gang commercial projects",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Create centralized IP inventory dashboard with forward 12-month view",
+    "key_actions": "Implement IP pipeline management system with content calendar integration",
+    "impact": "High - enables proactive sponsor prospecting",
+    "priority": "CRITICAL",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "IP shortlist for evaluation",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1. Identification of sponsor-ready IP",
+    "process_lane": "Identification of sponsor-ready IP",
+    "sub_step": "1.2 Commercial Viability Assessment - Evaluate IP against sponsorship criteria (scale/reach/brand-safety)",
+    "level_1": "1. Identification of sponsor-ready IP",
+    "level_2": "1.2 Commercial Viability Assessment",
+    "activity": "Evaluate IP against sponsorship criteria (scale/reach/brand-safety)",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions",
+    "input": "IP shortlist",
+    "systems_used": "Office Tools",
+    "output": "Sponsor-ready IP list",
+    "customer": "Commercial Planning",
+    "aht_mins": "90",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-ICSCE-007: Incomplete brief forms with scattered info",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Develop standardized IP scoring framework with defined criteria",
+    "key_actions": "Create IP evaluation scorecard with weighted criteria (reach/demographics/brand-safety/commercial-fit)",
+    "impact": "High - consistent sponsor-readiness decisions",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsor-ready IP list",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "1. Identification of sponsor-ready IP",
+    "process_lane": "Identification of sponsor-ready IP",
+    "sub_step": "1.3 Content Team Alignment - Coordinate with content creators on commercial integration boundaries",
+    "level_1": "1. Identification of sponsor-ready IP",
+    "level_2": "1.3 Content Team Alignment",
+    "activity": "Coordinate with content creators on commercial integration boundaries",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Sponsor-ready IP list",
+    "systems_used": "Email; Teams; Office Tools",
+    "output": "IP commercialization brief",
+    "customer": "Content Teams",
+    "aht_mins": "180",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-ICSCE-003: Radio station declines campaigns due to brand protection",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Integrate commercial assessment earlier in content development process",
+    "key_actions": "Establish content development stage-gate with mandatory commercial review",
+    "impact": "Medium - reduces downstream rework",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "IP commercialization brief",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2. Audience and brand-fit assessment",
+    "process_lane": "Audience and brand-fit assessment",
+    "sub_step": "2.1 Audience Data Collection - Gather viewership demographics and engagement metrics for IP",
+    "level_1": "2. Audience and brand-fit assessment",
+    "level_2": "2.1 Audience Data Collection",
+    "activity": "Gather viewership demographics and engagement metrics for IP",
+    "owner": "Business Intelligence",
+    "supplier": "Integrated Content & Solutions",
+    "input": "IP commercialization brief",
+    "systems_used": "SG-TAM; Nielsen eRAM; Consumer-Media-View; Office Tools",
+    "output": "Audience profile report",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "240",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-BIT-002: Fragmented client data no complete client view",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Build automated audience data aggregation from all measurement platforms",
+    "key_actions": "Create unified audience data API pulling from SG-TAM/Nielsen/Consumer-Media-View into single dashboard",
+    "impact": "Critical - saves 4 hours per IP",
+    "priority": "CRITICAL",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Audience profile report",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2. Audience and brand-fit assessment",
+    "process_lane": "Audience and brand-fit assessment",
+    "sub_step": "2.2 Brand Affinity Mapping - Identify brand categories and sectors aligned to IP audience",
+    "level_1": "2. Audience and brand-fit assessment",
+    "level_2": "2.2 Brand Affinity Mapping",
+    "activity": "Identify brand categories and sectors aligned to IP audience",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Business Intelligence",
+    "input": "Audience profile report",
+    "systems_used": "Office Tools; Nielsen Clear Decision",
+    "output": "Brand fit matrix",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "120",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-OCS-008: Lack of strong regional market statistics",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Implement AI-powered brand affinity matching based on audience profiles",
+    "key_actions": "Deploy machine learning model matching IP audience demographics to brand target markets",
+    "impact": "High - improves sponsor targeting accuracy",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Brand fit matrix",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "2. Audience and brand-fit assessment",
+    "process_lane": "Audience and brand-fit assessment",
+    "sub_step": "2.3 Sponsor Target List Creation - Develop prioritized list of potential sponsors by fit score",
+    "level_1": "2. Audience and brand-fit assessment",
+    "level_2": "2.3 Sponsor Target List Creation",
+    "activity": "Develop prioritized list of potential sponsors by fit score",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions; Omnichannel Sales",
+    "input": "Brand fit matrix; Client database",
+    "systems_used": "Office Tools; SAP Funnel",
+    "output": "Sponsor prospect list",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "90",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-OCS-011: Market uncertainty causing budget shrinkage",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Create predictive sponsor recommendation engine using client and market data",
+    "key_actions": "Build AI model analyzing past sponsorships/client spend/industry trends to recommend prospects",
+    "impact": "High - increases qualified sponsor pipeline",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsor prospect list",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3. Sponsorship rights and benefit definition",
+    "process_lane": "Sponsorship rights and benefit definition",
+    "sub_step": "3.1 Rights Inventory Definition - Define available sponsorship tiers and entitlements per IP",
+    "level_1": "3. Sponsorship rights and benefit definition",
+    "level_2": "3.1 Rights Inventory Definition",
+    "activity": "Define available sponsorship tiers and entitlements per IP",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions",
+    "input": "IP commercialization brief",
+    "systems_used": "Office Tools; Chaching",
+    "output": "Rights inventory document",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "180",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-ICSCE-008: ChaChing too cumbersome need single info repository",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Create standardized rights tier templates by IP type (event/series/tentpole)",
+    "key_actions": "Develop rights package templates (Platinum/Gold/Silver) with defined entitlements per IP category",
+    "impact": "Medium - accelerates packaging process",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Rights inventory document",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3. Sponsorship rights and benefit definition",
+    "process_lane": "Sponsorship rights and benefit definition",
+    "sub_step": "3.2 Benefit Package Construction - Bundle media exposure activation opportunities and brand integration",
+    "level_1": "3. Sponsorship rights and benefit definition",
+    "level_2": "3.2 Benefit Package Construction",
+    "activity": "Bundle media exposure activation opportunities and brand integration",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Rights inventory document",
+    "systems_used": "Office Tools; Chaching",
+    "output": "Sponsorship benefit packages",
+    "customer": "Commercial Planning",
+    "aht_mins": "240",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-OCS-005: Lack of clear SOPs and POCs for social IPs",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Simplify benefit structures into clear modular packages",
+    "key_actions": "Redesign benefit packages into stackable modules (exposure/activation/content/data) with clear definitions",
+    "impact": "Medium - easier client understanding",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsorship benefit packages",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "3. Sponsorship rights and benefit definition",
+    "process_lane": "Sponsorship rights and benefit definition",
+    "sub_step": "3.3 Exclusivity Rules Setting - Establish category exclusivity and conflict management protocols",
+    "level_1": "3. Sponsorship rights and benefit definition",
+    "level_2": "3.3 Exclusivity Rules Setting",
+    "activity": "Establish category exclusivity and conflict management protocols",
+    "owner": "Integrated Content & Solutions; Legal",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Sponsorship benefit packages",
+    "systems_used": "Office Tools; Email",
+    "output": "Rights management framework",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "60",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-ICSCE-001: Copyright request process unclear",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Implement automated category exclusivity conflict checking system",
+    "key_actions": "Build conflict detection engine flagging category overlaps when new sponsor added",
+    "impact": "High - prevents sponsor conflicts",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Rights management framework",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4. Packaging and pricing",
+    "process_lane": "Packaging and pricing",
+    "sub_step": "4.1 Sponsorship Valuation - Calculate sponsorship value based on reach impressions and brand exposure",
+    "level_1": "4. Packaging and pricing",
+    "level_2": "4.1 Sponsorship Valuation",
+    "activity": "Calculate sponsorship value based on reach impressions and brand exposure",
+    "owner": "Commercial Planning",
+    "supplier": "Business Intelligence; Integrated Content & Solutions",
+    "input": "Audience profile report; Rights inventory",
+    "systems_used": "Office Tools; Audience intelligence systems",
+    "output": "Valuation model",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "180",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-BIT-004: Customized commercial package handling requires manual clarification",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Develop standardized sponsorship valuation model with defined inputs",
+    "key_actions": "Create valuation calculator using reach/impressions/engagement/brand-exposure with consistent methodology",
+    "impact": "High - defensible pricing decisions",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Valuation model",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4. Packaging and pricing",
+    "process_lane": "Packaging and pricing",
+    "sub_step": "4.2 Competitive Benchmarking - Research comparable sponsorship pricing in market",
+    "level_1": "4. Packaging and pricing",
+    "level_2": "4.2 Competitive Benchmarking",
+    "activity": "Research comparable sponsorship pricing in market",
+    "owner": "Commercial Planning",
+    "supplier": "Commercial Planning",
+    "input": "Valuation model",
+    "systems_used": "Nielsen AQX; Office Tools",
+    "output": "Competitive pricing analysis",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "120",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-OCS-009: Difficulty obtaining audience breakdowns for products",
+    "additional_comments": "",
+    "essa_category": "Eliminate",
+    "essa_opportunity": "Eliminate manual competitive research where data unavailable",
+    "key_actions": "Remove unreliable manual competitor pricing research; focus on value-based pricing",
+    "impact": "Low - limited reliable competitor data",
+    "priority": "LOW",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Competitive pricing analysis",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4. Packaging and pricing",
+    "process_lane": "Packaging and pricing",
+    "sub_step": "4.3 Pricing Recommendation - Set recommended pricing tiers with discount guardrails",
+    "level_1": "4. Packaging and pricing",
+    "level_2": "4.3 Pricing Recommendation",
+    "activity": "Set recommended pricing tiers with discount guardrails",
+    "owner": "Commercial Planning",
+    "supplier": "Commercial Planning",
+    "input": "Valuation model; Competitive pricing analysis",
+    "systems_used": "Office Tools",
+    "output": "Sponsorship pricing deck",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "90",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-OCS-019: TCA loadings take 30% of proposal amount",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Create pricing bands by IP tier with defined discount approval thresholds",
+    "key_actions": "Establish tiered pricing framework (Tier 1/2/3 IPs) with standard rates and approval matrix",
+    "impact": "High - pricing consistency and governance",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsorship pricing deck",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "4. Packaging and pricing",
+    "process_lane": "Packaging and pricing",
+    "sub_step": "4.4 Package Approval - Obtain leadership approval for sponsorship packages and pricing",
+    "level_1": "4. Packaging and pricing",
+    "level_2": "4.4 Package Approval",
+    "activity": "Obtain leadership approval for sponsorship packages and pricing",
+    "owner": "Commercial Planning; Sales Leadership",
+    "supplier": "Commercial Planning",
+    "input": "Sponsorship pricing deck",
+    "systems_used": "Email; Office Tools",
+    "output": "Approved sponsorship packages",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "120",
+    "e2e_tat_mins": "2880",
+    "transaction_volume": "12",
+    "pain_points": "PP-OCS-002: Duplications and lack of process governance",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Streamline approval workflow with pre-approved pricing within guardrails",
+    "key_actions": "Implement tiered approval: auto-approve within bands; escalate only for exceptions",
+    "impact": "Medium - faster time-to-market",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Approved sponsorship packages",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5. Proactive sponsor pitching and negotiation",
+    "process_lane": "Proactive sponsor pitching and negotiation",
+    "sub_step": "5.1 Sponsor Outreach Planning - Develop outreach strategy and assign sponsor prospects to sales",
+    "level_1": "5. Proactive sponsor pitching and negotiation",
+    "level_2": "5.1 Sponsor Outreach Planning",
+    "activity": "Develop outreach strategy and assign sponsor prospects to sales",
+    "owner": "Integrated Content & Solutions; Omnichannel Sales",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Sponsor prospect list; Approved packages",
+    "systems_used": "SAP Funnel; Office Tools",
+    "output": "Sponsor outreach plan",
+    "customer": "Omnichannel Sales",
+    "aht_mins": "60",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "12",
+    "pain_points": "PP-ICSCE-004: Unclear internal POC for specific requests",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Define clear RACI for sponsor prospecting and sales ownership",
+    "key_actions": "Document sponsor sales process with defined handoffs between ICSCE (packaging) and Sales (pitching)",
+    "impact": "Medium - eliminates confusion",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsor outreach plan",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5. Proactive sponsor pitching and negotiation",
+    "process_lane": "Proactive sponsor pitching and negotiation",
+    "sub_step": "5.2 Pitch Material Creation - Create customized sponsorship proposals and presentations",
+    "level_1": "5. Proactive sponsor pitching and negotiation",
+    "level_2": "5.2 Pitch Material Creation",
+    "activity": "Create customized sponsorship proposals and presentations",
+    "owner": "Integrated Content & Solutions; Omnichannel Sales",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Approved packages; Sponsor prospect list",
+    "systems_used": "Office Tools; Chaching; Canva",
+    "output": "Sponsorship pitch deck",
+    "customer": "Omnichannel Sales",
+    "aht_mins": "240",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "36",
+    "pain_points": "PP-OCS-006: Multiple forms long solutioning lead time heavy analytics",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Implement proposal generation tool with auto-populated sponsor data",
+    "key_actions": "Deploy proposal automation pulling IP details/audience data/packages/pricing into branded template",
+    "impact": "High - saves 3 hours per pitch",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsorship pitch deck",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5. Proactive sponsor pitching and negotiation",
+    "process_lane": "Proactive sponsor pitching and negotiation",
+    "sub_step": "5.3 Sponsor Pitch Meeting - Present sponsorship opportunity and benefits to prospect",
+    "level_1": "5. Proactive sponsor pitching and negotiation",
+    "level_2": "5.3 Sponsor Pitch Meeting",
+    "activity": "Present sponsorship opportunity and benefits to prospect",
+    "owner": "Omnichannel Sales; Integrated Content & Solutions",
+    "supplier": "Omnichannel Sales",
+    "input": "Sponsorship pitch deck",
+    "systems_used": "Teams; Office Tools",
+    "output": "Pitch feedback and objections",
+    "customer": "Omnichannel Sales",
+    "aht_mins": "90",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "36",
+    "pain_points": "PP-OCS-009: Difficulty obtaining audience breakdowns for products",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Equip sales with mobile-accessible sponsor pitch app with live data",
+    "key_actions": "Create interactive pitch tool with real-time audience metrics and scenario modeling",
+    "impact": "Medium - improves pitch effectiveness",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Pitch feedback and objections",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5. Proactive sponsor pitching and negotiation",
+    "process_lane": "Proactive sponsor pitching and negotiation",
+    "sub_step": "5.4 Negotiation and Customization - Negotiate terms benefits and pricing with sponsor",
+    "level_1": "5. Proactive sponsor pitching and negotiation",
+    "level_2": "5.4 Negotiation and Customization",
+    "activity": "Negotiate terms benefits and pricing with sponsor",
+    "owner": "Omnichannel Sales; Integrated Content & Solutions",
+    "supplier": "Omnichannel Sales",
+    "input": "Pitch feedback; Approved packages",
+    "systems_used": "Email; Teams; Office Tools",
+    "output": "Negotiated sponsorship terms",
+    "customer": "Omnichannel Sales",
+    "aht_mins": "360",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "24",
+    "pain_points": "PP-ICSCE-006: Managing multiple proposals with tight timelines",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Define pre-approved customization parameters to reduce approval loops",
+    "key_actions": "Establish customization menu with pre-approved options (package swaps/timing shifts/added value)",
+    "impact": "High - reduces negotiation cycle time",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Negotiated sponsorship terms",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5. Proactive sponsor pitching and negotiation",
+    "process_lane": "Proactive sponsor pitching and negotiation",
+    "sub_step": "5.5 Contract Drafting - Draft sponsorship agreement with terms rights and obligations",
+    "level_1": "5. Proactive sponsor pitching and negotiation",
+    "level_2": "5.5 Contract Drafting",
+    "activity": "Draft sponsorship agreement with terms rights and obligations",
+    "owner": "Omnichannel Sales; Legal",
+    "supplier": "Omnichannel Sales",
+    "input": "Negotiated terms",
+    "systems_used": "DocuSign; Office Tools",
+    "output": "Sponsorship contract",
+    "customer": "Legal",
+    "aht_mins": "180",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "24",
+    "pain_points": "PP-COMMOPS-001: Incomplete booking documentation and eMSQ mismatches",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Standardize sponsorship contract templates by IP type",
+    "key_actions": "Create 3-4 master contract templates with variable fields for terms/pricing/rights",
+    "impact": "Medium - faster contract generation",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsorship contract",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "5. Proactive sponsor pitching and negotiation",
+    "process_lane": "Proactive sponsor pitching and negotiation",
+    "sub_step": "5.6 Contract Execution - Obtain sponsor signature and internal approvals",
+    "level_1": "5. Proactive sponsor pitching and negotiation",
+    "level_2": "5.6 Contract Execution",
+    "activity": "Obtain sponsor signature and internal approvals",
+    "owner": "Omnichannel Sales; Finance",
+    "supplier": "Legal",
+    "input": "Sponsorship contract",
+    "systems_used": "DocuSign; SAP",
+    "output": "Signed sponsorship agreement",
+    "customer": "Finance; Ad Ops",
+    "aht_mins": "120",
+    "e2e_tat_mins": "5760",
+    "transaction_volume": "24",
+    "pain_points": "PP-COMMOPS-009: Manual credit approval via email for each booking",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Implement parallel approval workflow for credit and contract signature",
+    "key_actions": "Enable simultaneous credit review and contract circulation; auto-route based on deal size",
+    "impact": "Medium - reduces approval time",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Signed sponsorship agreement",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.1 Activation Brief Development - Define sponsor activation requirements and deliverables",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.1 Activation Brief Development",
+    "activity": "Define sponsor activation requirements and deliverables",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Omnichannel Sales",
+    "input": "Signed agreement",
+    "systems_used": "Office Tools; Email",
+    "output": "Activation brief",
+    "customer": "Creative Labs; Content Teams",
+    "aht_mins": "120",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-ICSCE-007: Incomplete brief forms with scattered info",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Create standardized activation brief template with mandatory fields",
+    "key_actions": "Develop activation brief checklist ensuring all deliverables/timelines/approvals/assets defined upfront",
+    "impact": "High - reduces rework",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Activation brief",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.2 Cross-Team Coordination - Align content production creative and ad ops on deliverables",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.2 Cross-Team Coordination",
+    "activity": "Align content production creative and ad ops on deliverables",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Activation brief",
+    "systems_used": "Email; Teams; Office Tools",
+    "output": "Activation project plan",
+    "customer": "Creative Labs; Ad Ops; Content Teams",
+    "aht_mins": "240",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-ICSCE-002: PM overwhelmed with admin tasks booking confirmations",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Implement project management platform for sponsorship activation tracking",
+    "key_actions": "Deploy project management tool (Monday.com/Smartsheet) with automated task assignment and status tracking",
+    "impact": "Critical - eliminates coordination chaos",
+    "priority": "CRITICAL",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Activation project plan",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.3 Sponsor Asset Collection - Collect sponsor logos creative assets and brand guidelines",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.3 Sponsor Asset Collection",
+    "activity": "Collect sponsor logos creative assets and brand guidelines",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Activation brief",
+    "systems_used": "Email; Aspera",
+    "output": "Sponsor asset library",
+    "customer": "Creative Labs",
+    "aht_mins": "60",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-COMMOPS-003: Last-minute material submission insufficient QA time",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Establish asset submission deadlines with automated reminders",
+    "key_actions": "Create sponsor asset portal with upload deadlines and automated reminder emails",
+    "impact": "Medium - improves asset timeliness",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsor asset library",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.4 Production Scheduling - Schedule production of sponsor integrations and branded content",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.4 Production Scheduling",
+    "activity": "Schedule production of sponsor integrations and branded content",
+    "owner": "Creative Labs; Content Teams",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Activation project plan; Sponsor assets",
+    "systems_used": "Office Tools; Email",
+    "output": "Production schedule",
+    "customer": "Content Teams",
+    "aht_mins": "120",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-MKTCOMMS-003: Not enough manpower for creative requests",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Integrate sponsorship production into content production calendar",
+    "key_actions": "Embed sponsor deliverables into master production schedule with protected timeslots",
+    "impact": "Medium - reduces scheduling conflicts",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Production schedule",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.5 Sponsor Integration Production - Produce branded content segments sponsor mentions and logo placements",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.5 Sponsor Integration Production",
+    "activity": "Produce branded content segments sponsor mentions and logo placements",
+    "owner": "Creative Labs; Content Teams",
+    "supplier": "Creative Labs",
+    "input": "Production schedule; Sponsor assets",
+    "systems_used": "Adobe Suite; Dalet; Production tools",
+    "output": "Sponsor integration content",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "480",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-MKTCOMMS-004: 11th hour job requests from marketers/sales",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Create sponsor integration quality checklist and approval process",
+    "key_actions": "Develop QC checklist for sponsor placements (logo size/placement/duration/brand guidelines compliance)",
+    "impact": "Medium - improves sponsor satisfaction",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsor integration content",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.6 Sponsor Approval - Submit sponsor integrations for client review and approval",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.6 Sponsor Approval",
+    "activity": "Submit sponsor integrations for client review and approval",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Creative Labs",
+    "input": "Sponsor integration content",
+    "systems_used": "Email; Teams",
+    "output": "Approved sponsor content",
+    "customer": "Ad Ops",
+    "aht_mins": "180",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-COMMOPS-003: Last-minute material submission insufficient QA time",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Reduce approval rounds through better upfront creative briefing",
+    "key_actions": "Implement creative brief alignment session with sponsor before production begins",
+    "impact": "Medium - reduces revisions",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Approved sponsor content",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.7 Campaign Trafficking - Traffic approved sponsor content across TV digital and social",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.7 Campaign Trafficking",
+    "activity": "Traffic approved sponsor content across TV digital and social",
+    "owner": "Ad Ops",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Approved sponsor content",
+    "systems_used": "TVAdmin; Google Ad Manager; Datel; Social platforms",
+    "output": "Live sponsor activations",
+    "customer": "Integrated Content & Solutions",
+    "aht_mins": "120",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-COMMOPS-004: Duplicate ad vetting across TV/Digital/Radio platforms",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Automate sponsor content distribution to all ad serving platforms",
+    "key_actions": "Build integration pushing approved sponsor content to TVAdmin/Google Ad Manager/Dalet/Social from single source",
+    "impact": "High - eliminates manual trafficking",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Live sponsor activations",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.8 Activation Event Coordination - Coordinate sponsor presence at IP events and activations",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.8 Activation Event Coordination",
+    "activity": "Coordinate sponsor presence at IP events and activations",
+    "owner": "Integrated Content & Solutions",
+    "supplier": "Integrated Content & Solutions",
+    "input": "Activation project plan",
+    "systems_used": "Email; Office Tools",
+    "output": "Event activation delivery",
+    "customer": "Sponsor",
+    "aht_mins": "240",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "12",
+    "pain_points": "PP-OCS-025: Lack of lead time too many touchpoints duplicated work",
+    "additional_comments": "",
+    "essa_category": "Simplify",
+    "essa_opportunity": "Create event activation playbook with standard sponsor coordination process",
+    "key_actions": "Develop event activation checklist and timeline template for sponsor logistics",
+    "impact": "Low - event-specific nature limits automation",
+    "priority": "LOW",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Event activation delivery",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.9 Sponsorship Performance Tracking - Monitor sponsor exposure impressions and engagement metrics",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.9 Sponsorship Performance Tracking",
+    "activity": "Monitor sponsor exposure impressions and engagement metrics",
+    "owner": "Campaign Success; Business Intelligence",
+    "supplier": "Ad Ops",
+    "input": "Live activations",
+    "systems_used": "Analytics systems (20+); Office Tools",
+    "output": "Sponsorship performance data",
+    "customer": "Business Intelligence",
+    "aht_mins": "240",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-COMMOPS-005: Manual siloed steps throughout sales process",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Automate sponsorship performance data aggregation from all platforms",
+    "key_actions": "Build unified sponsorship dashboard aggregating TV/digital/social/event metrics in real-time",
+    "impact": "Critical - saves 4 hours per campaign",
+    "priority": "CRITICAL",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsorship performance data",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.10 Sponsor Reporting - Compile and deliver sponsorship performance report to client",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.10 Sponsor Reporting",
+    "activity": "Compile and deliver sponsorship performance report to client",
+    "owner": "Business Intelligence; Integrated Content & Solutions",
+    "supplier": "Business Intelligence",
+    "input": "Performance data",
+    "systems_used": "Office Tools; Analytics systems",
+    "output": "Sponsorship performance report",
+    "customer": "Sponsor",
+    "aht_mins": "360",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-COMMERCE-001: Manual post-campaign report data consolidation",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Implement automated sponsor report generation with standard templates",
+    "key_actions": "Deploy automated reporting tool generating sponsor performance reports from unified dashboard",
+    "impact": "High - saves 5 hours per report",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Sponsorship performance report",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.11 ROI Analysis - Calculate sponsor ROI and value delivered vs commitment",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.11 ROI Analysis",
+    "activity": "Calculate sponsor ROI and value delivered vs commitment",
+    "owner": "Business Intelligence",
+    "supplier": "Business Intelligence",
+    "input": "Performance report; Signed agreement",
+    "systems_used": "Office Tools; PowerBI",
+    "output": "ROI analysis report",
+    "customer": "Integrated Content & Solutions; Sponsor",
+    "aht_mins": "180",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-OCS-007: No centralized PCR and updated benchmarks",
+    "additional_comments": "",
+    "essa_category": "Standardize",
+    "essa_opportunity": "Develop standardized ROI calculation methodology for sponsorships",
+    "key_actions": "Create ROI framework quantifying reach/impressions/engagement/brand-exposure with consistent valuation",
+    "impact": "Medium - improves ROI credibility",
+    "priority": "MEDIUM",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "ROI analysis report",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  },
+  {
+    "process_step": "6. Activation planning and delivery",
+    "process_lane": "Activation planning and delivery",
+    "sub_step": "6.12 Renewal Planning - Identify renewal opportunities and lessons learned",
+    "level_1": "6. Activation planning and delivery",
+    "level_2": "6.12 Renewal Planning",
+    "activity": "Identify renewal opportunities and lessons learned",
+    "owner": "Integrated Content & Solutions; Omnichannel Sales",
+    "supplier": "Business Intelligence",
+    "input": "ROI analysis; Sponsor feedback",
+    "systems_used": "SAP Funnel; Office Tools",
+    "output": "Renewal recommendation",
+    "customer": "Omnichannel Sales",
+    "aht_mins": "90",
+    "e2e_tat_mins": "8640",
+    "transaction_volume": "24",
+    "pain_points": "PP-OCS-007: No centralized PCR and updated benchmarks",
+    "additional_comments": "",
+    "essa_category": "Automate",
+    "essa_opportunity": "Implement automated renewal opportunity alerts based on sponsor performance",
+    "key_actions": "Build renewal tracking system flagging high-performing sponsors 90 days before IP recurrence",
+    "impact": "High - increases renewal rate",
+    "priority": "HIGH",
+    "autonomy_level": "",
+    "input_source": "",
+    "agent_actions": "",
+    "ai_capabilities": "",
+    "automation_output": "Renewal recommendation",
+    "human_touchpoint": "",
+    "handoff_to": "",
+    "automation_selected": false,
+    "edited_fields": []
+  }
+];
+    let lanesData = [
+  {
+    "name": "Identification of sponsor-ready IP",
+    "steps": [
+      {
+        "process_step": "1. Identification of sponsor-ready IP",
+        "process_lane": "Identification of sponsor-ready IP",
+        "sub_step": "1.1 IP Inventory Scan - Review upcoming content slate for commercial potential",
+        "level_1": "1. Identification of sponsor-ready IP",
+        "level_2": "1.1 IP Inventory Scan",
+        "activity": "Review upcoming content slate for commercial potential",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Content Teams",
+        "input": "Content production schedule",
+        "systems_used": "Office Tools; Email",
+        "output": "IP shortlist for evaluation",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "120",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-ICSCE-005: Manual tracking of OG Gang commercial projects",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Create centralized IP inventory dashboard with forward 12-month view",
+        "key_actions": "Implement IP pipeline management system with content calendar integration",
+        "impact": "High - enables proactive sponsor prospecting",
+        "priority": "CRITICAL",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "IP shortlist for evaluation",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 0
+      },
+      {
+        "process_step": "1. Identification of sponsor-ready IP",
+        "process_lane": "Identification of sponsor-ready IP",
+        "sub_step": "1.2 Commercial Viability Assessment - Evaluate IP against sponsorship criteria (scale/reach/brand-safety)",
+        "level_1": "1. Identification of sponsor-ready IP",
+        "level_2": "1.2 Commercial Viability Assessment",
+        "activity": "Evaluate IP against sponsorship criteria (scale/reach/brand-safety)",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions",
+        "input": "IP shortlist",
+        "systems_used": "Office Tools",
+        "output": "Sponsor-ready IP list",
+        "customer": "Commercial Planning",
+        "aht_mins": "90",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-ICSCE-007: Incomplete brief forms with scattered info",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Develop standardized IP scoring framework with defined criteria",
+        "key_actions": "Create IP evaluation scorecard with weighted criteria (reach/demographics/brand-safety/commercial-fit)",
+        "impact": "High - consistent sponsor-readiness decisions",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsor-ready IP list",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 1
+      },
+      {
+        "process_step": "1. Identification of sponsor-ready IP",
+        "process_lane": "Identification of sponsor-ready IP",
+        "sub_step": "1.3 Content Team Alignment - Coordinate with content creators on commercial integration boundaries",
+        "level_1": "1. Identification of sponsor-ready IP",
+        "level_2": "1.3 Content Team Alignment",
+        "activity": "Coordinate with content creators on commercial integration boundaries",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Sponsor-ready IP list",
+        "systems_used": "Email; Teams; Office Tools",
+        "output": "IP commercialization brief",
+        "customer": "Content Teams",
+        "aht_mins": "180",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-ICSCE-003: Radio station declines campaigns due to brand protection",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Integrate commercial assessment earlier in content development process",
+        "key_actions": "Establish content development stage-gate with mandatory commercial review",
+        "impact": "Medium - reduces downstream rework",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "IP commercialization brief",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 2
+      }
+    ]
+  },
+  {
+    "name": "Audience and brand-fit assessment",
+    "steps": [
+      {
+        "process_step": "2. Audience and brand-fit assessment",
+        "process_lane": "Audience and brand-fit assessment",
+        "sub_step": "2.1 Audience Data Collection - Gather viewership demographics and engagement metrics for IP",
+        "level_1": "2. Audience and brand-fit assessment",
+        "level_2": "2.1 Audience Data Collection",
+        "activity": "Gather viewership demographics and engagement metrics for IP",
+        "owner": "Business Intelligence",
+        "supplier": "Integrated Content & Solutions",
+        "input": "IP commercialization brief",
+        "systems_used": "SG-TAM; Nielsen eRAM; Consumer-Media-View; Office Tools",
+        "output": "Audience profile report",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "240",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-BIT-002: Fragmented client data no complete client view",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Build automated audience data aggregation from all measurement platforms",
+        "key_actions": "Create unified audience data API pulling from SG-TAM/Nielsen/Consumer-Media-View into single dashboard",
+        "impact": "Critical - saves 4 hours per IP",
+        "priority": "CRITICAL",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Audience profile report",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 3
+      },
+      {
+        "process_step": "2. Audience and brand-fit assessment",
+        "process_lane": "Audience and brand-fit assessment",
+        "sub_step": "2.2 Brand Affinity Mapping - Identify brand categories and sectors aligned to IP audience",
+        "level_1": "2. Audience and brand-fit assessment",
+        "level_2": "2.2 Brand Affinity Mapping",
+        "activity": "Identify brand categories and sectors aligned to IP audience",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Business Intelligence",
+        "input": "Audience profile report",
+        "systems_used": "Office Tools; Nielsen Clear Decision",
+        "output": "Brand fit matrix",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "120",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-OCS-008: Lack of strong regional market statistics",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Implement AI-powered brand affinity matching based on audience profiles",
+        "key_actions": "Deploy machine learning model matching IP audience demographics to brand target markets",
+        "impact": "High - improves sponsor targeting accuracy",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Brand fit matrix",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 4
+      },
+      {
+        "process_step": "2. Audience and brand-fit assessment",
+        "process_lane": "Audience and brand-fit assessment",
+        "sub_step": "2.3 Sponsor Target List Creation - Develop prioritized list of potential sponsors by fit score",
+        "level_1": "2. Audience and brand-fit assessment",
+        "level_2": "2.3 Sponsor Target List Creation",
+        "activity": "Develop prioritized list of potential sponsors by fit score",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions; Omnichannel Sales",
+        "input": "Brand fit matrix; Client database",
+        "systems_used": "Office Tools; SAP Funnel",
+        "output": "Sponsor prospect list",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "90",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-OCS-011: Market uncertainty causing budget shrinkage",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Create predictive sponsor recommendation engine using client and market data",
+        "key_actions": "Build AI model analyzing past sponsorships/client spend/industry trends to recommend prospects",
+        "impact": "High - increases qualified sponsor pipeline",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsor prospect list",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 5
+      }
+    ]
+  },
+  {
+    "name": "Sponsorship rights and benefit definition",
+    "steps": [
+      {
+        "process_step": "3. Sponsorship rights and benefit definition",
+        "process_lane": "Sponsorship rights and benefit definition",
+        "sub_step": "3.1 Rights Inventory Definition - Define available sponsorship tiers and entitlements per IP",
+        "level_1": "3. Sponsorship rights and benefit definition",
+        "level_2": "3.1 Rights Inventory Definition",
+        "activity": "Define available sponsorship tiers and entitlements per IP",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions",
+        "input": "IP commercialization brief",
+        "systems_used": "Office Tools; Chaching",
+        "output": "Rights inventory document",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "180",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-ICSCE-008: ChaChing too cumbersome need single info repository",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Create standardized rights tier templates by IP type (event/series/tentpole)",
+        "key_actions": "Develop rights package templates (Platinum/Gold/Silver) with defined entitlements per IP category",
+        "impact": "Medium - accelerates packaging process",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Rights inventory document",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 6
+      },
+      {
+        "process_step": "3. Sponsorship rights and benefit definition",
+        "process_lane": "Sponsorship rights and benefit definition",
+        "sub_step": "3.2 Benefit Package Construction - Bundle media exposure activation opportunities and brand integration",
+        "level_1": "3. Sponsorship rights and benefit definition",
+        "level_2": "3.2 Benefit Package Construction",
+        "activity": "Bundle media exposure activation opportunities and brand integration",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Rights inventory document",
+        "systems_used": "Office Tools; Chaching",
+        "output": "Sponsorship benefit packages",
+        "customer": "Commercial Planning",
+        "aht_mins": "240",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-OCS-005: Lack of clear SOPs and POCs for social IPs",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Simplify benefit structures into clear modular packages",
+        "key_actions": "Redesign benefit packages into stackable modules (exposure/activation/content/data) with clear definitions",
+        "impact": "Medium - easier client understanding",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsorship benefit packages",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 7
+      },
+      {
+        "process_step": "3. Sponsorship rights and benefit definition",
+        "process_lane": "Sponsorship rights and benefit definition",
+        "sub_step": "3.3 Exclusivity Rules Setting - Establish category exclusivity and conflict management protocols",
+        "level_1": "3. Sponsorship rights and benefit definition",
+        "level_2": "3.3 Exclusivity Rules Setting",
+        "activity": "Establish category exclusivity and conflict management protocols",
+        "owner": "Integrated Content & Solutions; Legal",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Sponsorship benefit packages",
+        "systems_used": "Office Tools; Email",
+        "output": "Rights management framework",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "60",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-ICSCE-001: Copyright request process unclear",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Implement automated category exclusivity conflict checking system",
+        "key_actions": "Build conflict detection engine flagging category overlaps when new sponsor added",
+        "impact": "High - prevents sponsor conflicts",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Rights management framework",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 8
+      }
+    ]
+  },
+  {
+    "name": "Packaging and pricing",
+    "steps": [
+      {
+        "process_step": "4. Packaging and pricing",
+        "process_lane": "Packaging and pricing",
+        "sub_step": "4.1 Sponsorship Valuation - Calculate sponsorship value based on reach impressions and brand exposure",
+        "level_1": "4. Packaging and pricing",
+        "level_2": "4.1 Sponsorship Valuation",
+        "activity": "Calculate sponsorship value based on reach impressions and brand exposure",
+        "owner": "Commercial Planning",
+        "supplier": "Business Intelligence; Integrated Content & Solutions",
+        "input": "Audience profile report; Rights inventory",
+        "systems_used": "Office Tools; Audience intelligence systems",
+        "output": "Valuation model",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "180",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-BIT-004: Customized commercial package handling requires manual clarification",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Develop standardized sponsorship valuation model with defined inputs",
+        "key_actions": "Create valuation calculator using reach/impressions/engagement/brand-exposure with consistent methodology",
+        "impact": "High - defensible pricing decisions",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Valuation model",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 9
+      },
+      {
+        "process_step": "4. Packaging and pricing",
+        "process_lane": "Packaging and pricing",
+        "sub_step": "4.2 Competitive Benchmarking - Research comparable sponsorship pricing in market",
+        "level_1": "4. Packaging and pricing",
+        "level_2": "4.2 Competitive Benchmarking",
+        "activity": "Research comparable sponsorship pricing in market",
+        "owner": "Commercial Planning",
+        "supplier": "Commercial Planning",
+        "input": "Valuation model",
+        "systems_used": "Nielsen AQX; Office Tools",
+        "output": "Competitive pricing analysis",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "120",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-OCS-009: Difficulty obtaining audience breakdowns for products",
+        "additional_comments": "",
+        "essa_category": "Eliminate",
+        "essa_opportunity": "Eliminate manual competitive research where data unavailable",
+        "key_actions": "Remove unreliable manual competitor pricing research; focus on value-based pricing",
+        "impact": "Low - limited reliable competitor data",
+        "priority": "LOW",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Competitive pricing analysis",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 10
+      },
+      {
+        "process_step": "4. Packaging and pricing",
+        "process_lane": "Packaging and pricing",
+        "sub_step": "4.3 Pricing Recommendation - Set recommended pricing tiers with discount guardrails",
+        "level_1": "4. Packaging and pricing",
+        "level_2": "4.3 Pricing Recommendation",
+        "activity": "Set recommended pricing tiers with discount guardrails",
+        "owner": "Commercial Planning",
+        "supplier": "Commercial Planning",
+        "input": "Valuation model; Competitive pricing analysis",
+        "systems_used": "Office Tools",
+        "output": "Sponsorship pricing deck",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "90",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-OCS-019: TCA loadings take 30% of proposal amount",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Create pricing bands by IP tier with defined discount approval thresholds",
+        "key_actions": "Establish tiered pricing framework (Tier 1/2/3 IPs) with standard rates and approval matrix",
+        "impact": "High - pricing consistency and governance",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsorship pricing deck",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 11
+      },
+      {
+        "process_step": "4. Packaging and pricing",
+        "process_lane": "Packaging and pricing",
+        "sub_step": "4.4 Package Approval - Obtain leadership approval for sponsorship packages and pricing",
+        "level_1": "4. Packaging and pricing",
+        "level_2": "4.4 Package Approval",
+        "activity": "Obtain leadership approval for sponsorship packages and pricing",
+        "owner": "Commercial Planning; Sales Leadership",
+        "supplier": "Commercial Planning",
+        "input": "Sponsorship pricing deck",
+        "systems_used": "Email; Office Tools",
+        "output": "Approved sponsorship packages",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "120",
+        "e2e_tat_mins": "2880",
+        "transaction_volume": "12",
+        "pain_points": "PP-OCS-002: Duplications and lack of process governance",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Streamline approval workflow with pre-approved pricing within guardrails",
+        "key_actions": "Implement tiered approval: auto-approve within bands; escalate only for exceptions",
+        "impact": "Medium - faster time-to-market",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Approved sponsorship packages",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 12
+      }
+    ]
+  },
+  {
+    "name": "Proactive sponsor pitching and negotiation",
+    "steps": [
+      {
+        "process_step": "5. Proactive sponsor pitching and negotiation",
+        "process_lane": "Proactive sponsor pitching and negotiation",
+        "sub_step": "5.1 Sponsor Outreach Planning - Develop outreach strategy and assign sponsor prospects to sales",
+        "level_1": "5. Proactive sponsor pitching and negotiation",
+        "level_2": "5.1 Sponsor Outreach Planning",
+        "activity": "Develop outreach strategy and assign sponsor prospects to sales",
+        "owner": "Integrated Content & Solutions; Omnichannel Sales",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Sponsor prospect list; Approved packages",
+        "systems_used": "SAP Funnel; Office Tools",
+        "output": "Sponsor outreach plan",
+        "customer": "Omnichannel Sales",
+        "aht_mins": "60",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "12",
+        "pain_points": "PP-ICSCE-004: Unclear internal POC for specific requests",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Define clear RACI for sponsor prospecting and sales ownership",
+        "key_actions": "Document sponsor sales process with defined handoffs between ICSCE (packaging) and Sales (pitching)",
+        "impact": "Medium - eliminates confusion",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsor outreach plan",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 13
+      },
+      {
+        "process_step": "5. Proactive sponsor pitching and negotiation",
+        "process_lane": "Proactive sponsor pitching and negotiation",
+        "sub_step": "5.2 Pitch Material Creation - Create customized sponsorship proposals and presentations",
+        "level_1": "5. Proactive sponsor pitching and negotiation",
+        "level_2": "5.2 Pitch Material Creation",
+        "activity": "Create customized sponsorship proposals and presentations",
+        "owner": "Integrated Content & Solutions; Omnichannel Sales",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Approved packages; Sponsor prospect list",
+        "systems_used": "Office Tools; Chaching; Canva",
+        "output": "Sponsorship pitch deck",
+        "customer": "Omnichannel Sales",
+        "aht_mins": "240",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "36",
+        "pain_points": "PP-OCS-006: Multiple forms long solutioning lead time heavy analytics",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Implement proposal generation tool with auto-populated sponsor data",
+        "key_actions": "Deploy proposal automation pulling IP details/audience data/packages/pricing into branded template",
+        "impact": "High - saves 3 hours per pitch",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsorship pitch deck",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 14
+      },
+      {
+        "process_step": "5. Proactive sponsor pitching and negotiation",
+        "process_lane": "Proactive sponsor pitching and negotiation",
+        "sub_step": "5.3 Sponsor Pitch Meeting - Present sponsorship opportunity and benefits to prospect",
+        "level_1": "5. Proactive sponsor pitching and negotiation",
+        "level_2": "5.3 Sponsor Pitch Meeting",
+        "activity": "Present sponsorship opportunity and benefits to prospect",
+        "owner": "Omnichannel Sales; Integrated Content & Solutions",
+        "supplier": "Omnichannel Sales",
+        "input": "Sponsorship pitch deck",
+        "systems_used": "Teams; Office Tools",
+        "output": "Pitch feedback and objections",
+        "customer": "Omnichannel Sales",
+        "aht_mins": "90",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "36",
+        "pain_points": "PP-OCS-009: Difficulty obtaining audience breakdowns for products",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Equip sales with mobile-accessible sponsor pitch app with live data",
+        "key_actions": "Create interactive pitch tool with real-time audience metrics and scenario modeling",
+        "impact": "Medium - improves pitch effectiveness",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Pitch feedback and objections",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 15
+      },
+      {
+        "process_step": "5. Proactive sponsor pitching and negotiation",
+        "process_lane": "Proactive sponsor pitching and negotiation",
+        "sub_step": "5.4 Negotiation and Customization - Negotiate terms benefits and pricing with sponsor",
+        "level_1": "5. Proactive sponsor pitching and negotiation",
+        "level_2": "5.4 Negotiation and Customization",
+        "activity": "Negotiate terms benefits and pricing with sponsor",
+        "owner": "Omnichannel Sales; Integrated Content & Solutions",
+        "supplier": "Omnichannel Sales",
+        "input": "Pitch feedback; Approved packages",
+        "systems_used": "Email; Teams; Office Tools",
+        "output": "Negotiated sponsorship terms",
+        "customer": "Omnichannel Sales",
+        "aht_mins": "360",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "24",
+        "pain_points": "PP-ICSCE-006: Managing multiple proposals with tight timelines",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Define pre-approved customization parameters to reduce approval loops",
+        "key_actions": "Establish customization menu with pre-approved options (package swaps/timing shifts/added value)",
+        "impact": "High - reduces negotiation cycle time",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Negotiated sponsorship terms",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 16
+      },
+      {
+        "process_step": "5. Proactive sponsor pitching and negotiation",
+        "process_lane": "Proactive sponsor pitching and negotiation",
+        "sub_step": "5.5 Contract Drafting - Draft sponsorship agreement with terms rights and obligations",
+        "level_1": "5. Proactive sponsor pitching and negotiation",
+        "level_2": "5.5 Contract Drafting",
+        "activity": "Draft sponsorship agreement with terms rights and obligations",
+        "owner": "Omnichannel Sales; Legal",
+        "supplier": "Omnichannel Sales",
+        "input": "Negotiated terms",
+        "systems_used": "DocuSign; Office Tools",
+        "output": "Sponsorship contract",
+        "customer": "Legal",
+        "aht_mins": "180",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "24",
+        "pain_points": "PP-COMMOPS-001: Incomplete booking documentation and eMSQ mismatches",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Standardize sponsorship contract templates by IP type",
+        "key_actions": "Create 3-4 master contract templates with variable fields for terms/pricing/rights",
+        "impact": "Medium - faster contract generation",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsorship contract",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 17
+      },
+      {
+        "process_step": "5. Proactive sponsor pitching and negotiation",
+        "process_lane": "Proactive sponsor pitching and negotiation",
+        "sub_step": "5.6 Contract Execution - Obtain sponsor signature and internal approvals",
+        "level_1": "5. Proactive sponsor pitching and negotiation",
+        "level_2": "5.6 Contract Execution",
+        "activity": "Obtain sponsor signature and internal approvals",
+        "owner": "Omnichannel Sales; Finance",
+        "supplier": "Legal",
+        "input": "Sponsorship contract",
+        "systems_used": "DocuSign; SAP",
+        "output": "Signed sponsorship agreement",
+        "customer": "Finance; Ad Ops",
+        "aht_mins": "120",
+        "e2e_tat_mins": "5760",
+        "transaction_volume": "24",
+        "pain_points": "PP-COMMOPS-009: Manual credit approval via email for each booking",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Implement parallel approval workflow for credit and contract signature",
+        "key_actions": "Enable simultaneous credit review and contract circulation; auto-route based on deal size",
+        "impact": "Medium - reduces approval time",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Signed sponsorship agreement",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 18
+      }
+    ]
+  },
+  {
+    "name": "Activation planning and delivery",
+    "steps": [
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.1 Activation Brief Development - Define sponsor activation requirements and deliverables",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.1 Activation Brief Development",
+        "activity": "Define sponsor activation requirements and deliverables",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Omnichannel Sales",
+        "input": "Signed agreement",
+        "systems_used": "Office Tools; Email",
+        "output": "Activation brief",
+        "customer": "Creative Labs; Content Teams",
+        "aht_mins": "120",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-ICSCE-007: Incomplete brief forms with scattered info",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Create standardized activation brief template with mandatory fields",
+        "key_actions": "Develop activation brief checklist ensuring all deliverables/timelines/approvals/assets defined upfront",
+        "impact": "High - reduces rework",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Activation brief",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 19
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.2 Cross-Team Coordination - Align content production creative and ad ops on deliverables",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.2 Cross-Team Coordination",
+        "activity": "Align content production creative and ad ops on deliverables",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Activation brief",
+        "systems_used": "Email; Teams; Office Tools",
+        "output": "Activation project plan",
+        "customer": "Creative Labs; Ad Ops; Content Teams",
+        "aht_mins": "240",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-ICSCE-002: PM overwhelmed with admin tasks booking confirmations",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Implement project management platform for sponsorship activation tracking",
+        "key_actions": "Deploy project management tool (Monday.com/Smartsheet) with automated task assignment and status tracking",
+        "impact": "Critical - eliminates coordination chaos",
+        "priority": "CRITICAL",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Activation project plan",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 20
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.3 Sponsor Asset Collection - Collect sponsor logos creative assets and brand guidelines",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.3 Sponsor Asset Collection",
+        "activity": "Collect sponsor logos creative assets and brand guidelines",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Activation brief",
+        "systems_used": "Email; Aspera",
+        "output": "Sponsor asset library",
+        "customer": "Creative Labs",
+        "aht_mins": "60",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-COMMOPS-003: Last-minute material submission insufficient QA time",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Establish asset submission deadlines with automated reminders",
+        "key_actions": "Create sponsor asset portal with upload deadlines and automated reminder emails",
+        "impact": "Medium - improves asset timeliness",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsor asset library",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 21
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.4 Production Scheduling - Schedule production of sponsor integrations and branded content",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.4 Production Scheduling",
+        "activity": "Schedule production of sponsor integrations and branded content",
+        "owner": "Creative Labs; Content Teams",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Activation project plan; Sponsor assets",
+        "systems_used": "Office Tools; Email",
+        "output": "Production schedule",
+        "customer": "Content Teams",
+        "aht_mins": "120",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-MKTCOMMS-003: Not enough manpower for creative requests",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Integrate sponsorship production into content production calendar",
+        "key_actions": "Embed sponsor deliverables into master production schedule with protected timeslots",
+        "impact": "Medium - reduces scheduling conflicts",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Production schedule",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 22
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.5 Sponsor Integration Production - Produce branded content segments sponsor mentions and logo placements",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.5 Sponsor Integration Production",
+        "activity": "Produce branded content segments sponsor mentions and logo placements",
+        "owner": "Creative Labs; Content Teams",
+        "supplier": "Creative Labs",
+        "input": "Production schedule; Sponsor assets",
+        "systems_used": "Adobe Suite; Dalet; Production tools",
+        "output": "Sponsor integration content",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "480",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-MKTCOMMS-004: 11th hour job requests from marketers/sales",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Create sponsor integration quality checklist and approval process",
+        "key_actions": "Develop QC checklist for sponsor placements (logo size/placement/duration/brand guidelines compliance)",
+        "impact": "Medium - improves sponsor satisfaction",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsor integration content",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 23
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.6 Sponsor Approval - Submit sponsor integrations for client review and approval",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.6 Sponsor Approval",
+        "activity": "Submit sponsor integrations for client review and approval",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Creative Labs",
+        "input": "Sponsor integration content",
+        "systems_used": "Email; Teams",
+        "output": "Approved sponsor content",
+        "customer": "Ad Ops",
+        "aht_mins": "180",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-COMMOPS-003: Last-minute material submission insufficient QA time",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Reduce approval rounds through better upfront creative briefing",
+        "key_actions": "Implement creative brief alignment session with sponsor before production begins",
+        "impact": "Medium - reduces revisions",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Approved sponsor content",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 24
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.7 Campaign Trafficking - Traffic approved sponsor content across TV digital and social",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.7 Campaign Trafficking",
+        "activity": "Traffic approved sponsor content across TV digital and social",
+        "owner": "Ad Ops",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Approved sponsor content",
+        "systems_used": "TVAdmin; Google Ad Manager; Datel; Social platforms",
+        "output": "Live sponsor activations",
+        "customer": "Integrated Content & Solutions",
+        "aht_mins": "120",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-COMMOPS-004: Duplicate ad vetting across TV/Digital/Radio platforms",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Automate sponsor content distribution to all ad serving platforms",
+        "key_actions": "Build integration pushing approved sponsor content to TVAdmin/Google Ad Manager/Dalet/Social from single source",
+        "impact": "High - eliminates manual trafficking",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Live sponsor activations",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 25
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.8 Activation Event Coordination - Coordinate sponsor presence at IP events and activations",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.8 Activation Event Coordination",
+        "activity": "Coordinate sponsor presence at IP events and activations",
+        "owner": "Integrated Content & Solutions",
+        "supplier": "Integrated Content & Solutions",
+        "input": "Activation project plan",
+        "systems_used": "Email; Office Tools",
+        "output": "Event activation delivery",
+        "customer": "Sponsor",
+        "aht_mins": "240",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "12",
+        "pain_points": "PP-OCS-025: Lack of lead time too many touchpoints duplicated work",
+        "additional_comments": "",
+        "essa_category": "Simplify",
+        "essa_opportunity": "Create event activation playbook with standard sponsor coordination process",
+        "key_actions": "Develop event activation checklist and timeline template for sponsor logistics",
+        "impact": "Low - event-specific nature limits automation",
+        "priority": "LOW",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Event activation delivery",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 26
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.9 Sponsorship Performance Tracking - Monitor sponsor exposure impressions and engagement metrics",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.9 Sponsorship Performance Tracking",
+        "activity": "Monitor sponsor exposure impressions and engagement metrics",
+        "owner": "Campaign Success; Business Intelligence",
+        "supplier": "Ad Ops",
+        "input": "Live activations",
+        "systems_used": "Analytics systems (20+); Office Tools",
+        "output": "Sponsorship performance data",
+        "customer": "Business Intelligence",
+        "aht_mins": "240",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-COMMOPS-005: Manual siloed steps throughout sales process",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Automate sponsorship performance data aggregation from all platforms",
+        "key_actions": "Build unified sponsorship dashboard aggregating TV/digital/social/event metrics in real-time",
+        "impact": "Critical - saves 4 hours per campaign",
+        "priority": "CRITICAL",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsorship performance data",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 27
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.10 Sponsor Reporting - Compile and deliver sponsorship performance report to client",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.10 Sponsor Reporting",
+        "activity": "Compile and deliver sponsorship performance report to client",
+        "owner": "Business Intelligence; Integrated Content & Solutions",
+        "supplier": "Business Intelligence",
+        "input": "Performance data",
+        "systems_used": "Office Tools; Analytics systems",
+        "output": "Sponsorship performance report",
+        "customer": "Sponsor",
+        "aht_mins": "360",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-COMMERCE-001: Manual post-campaign report data consolidation",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Implement automated sponsor report generation with standard templates",
+        "key_actions": "Deploy automated reporting tool generating sponsor performance reports from unified dashboard",
+        "impact": "High - saves 5 hours per report",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Sponsorship performance report",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 28
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.11 ROI Analysis - Calculate sponsor ROI and value delivered vs commitment",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.11 ROI Analysis",
+        "activity": "Calculate sponsor ROI and value delivered vs commitment",
+        "owner": "Business Intelligence",
+        "supplier": "Business Intelligence",
+        "input": "Performance report; Signed agreement",
+        "systems_used": "Office Tools; PowerBI",
+        "output": "ROI analysis report",
+        "customer": "Integrated Content & Solutions; Sponsor",
+        "aht_mins": "180",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-OCS-007: No centralized PCR and updated benchmarks",
+        "additional_comments": "",
+        "essa_category": "Standardize",
+        "essa_opportunity": "Develop standardized ROI calculation methodology for sponsorships",
+        "key_actions": "Create ROI framework quantifying reach/impressions/engagement/brand-exposure with consistent valuation",
+        "impact": "Medium - improves ROI credibility",
+        "priority": "MEDIUM",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "ROI analysis report",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 29
+      },
+      {
+        "process_step": "6. Activation planning and delivery",
+        "process_lane": "Activation planning and delivery",
+        "sub_step": "6.12 Renewal Planning - Identify renewal opportunities and lessons learned",
+        "level_1": "6. Activation planning and delivery",
+        "level_2": "6.12 Renewal Planning",
+        "activity": "Identify renewal opportunities and lessons learned",
+        "owner": "Integrated Content & Solutions; Omnichannel Sales",
+        "supplier": "Business Intelligence",
+        "input": "ROI analysis; Sponsor feedback",
+        "systems_used": "SAP Funnel; Office Tools",
+        "output": "Renewal recommendation",
+        "customer": "Omnichannel Sales",
+        "aht_mins": "90",
+        "e2e_tat_mins": "8640",
+        "transaction_volume": "24",
+        "pain_points": "PP-OCS-007: No centralized PCR and updated benchmarks",
+        "additional_comments": "",
+        "essa_category": "Automate",
+        "essa_opportunity": "Implement automated renewal opportunity alerts based on sponsor performance",
+        "key_actions": "Build renewal tracking system flagging high-performing sponsors 90 days before IP recurrence",
+        "impact": "High - increases renewal rate",
+        "priority": "HIGH",
+        "autonomy_level": "",
+        "input_source": "",
+        "agent_actions": "",
+        "ai_capabilities": "",
+        "automation_output": "Renewal recommendation",
+        "human_touchpoint": "",
+        "handoff_to": "",
+        "automation_selected": false,
+        "edited_fields": [],
+        "index": 30
+      }
+    ]
+  }
+];
+    let currentProcessIndex = -1;
+
+    // Load saved data from localStorage
+    function loadSavedData() {
+      const saved = localStorage.getItem('mediacorp_sipoc_processes_ip-ledsponsorships2_v2');
+      if (saved) {
+        try {
+          const savedData = JSON.parse(saved);
+          // Merge saved data with current data to preserve automation fields
+          processesData = processesData.map((process, index) => {
+            const savedProcess = savedData[index] || {};
+            return {
+              ...process,  // Keep all original fields including automation
+              ...savedProcess,  // Override with saved edits
+              // Ensure automation fields are never overwritten by old saves
+              autonomy_level: process.autonomy_level,
+              input_source: process.input_source,
+              agent_actions: process.agent_actions,
+              ai_capabilities: process.ai_capabilities,
+              automation_output: process.automation_output,
+              human_touchpoint: process.human_touchpoint,
+              handoff_to: process.handoff_to,
+              // But keep the automation_selected flag from saved data
+              automation_selected: savedProcess.automation_selected || false
+            };
+          });
+          console.log('Loaded saved data from localStorage (v2)');
+        } catch (e) {
+          console.error('Error loading saved data:', e);
+        }
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('mediacorp_sipoc_processes_ip-ledsponsorships2_v2', JSON.stringify(processesData));
+      showSaveIndicator();
+      updateStatistics();
+    }
+
+    // Show save indicator
+    function showSaveIndicator() {
+      const indicator = document.getElementById('saveIndicator');
+      indicator.classList.add('show');
+      setTimeout(() => {
+        indicator.classList.remove('show');
+      }, 2000);
+    }
+
+    // Update statistics (placeholder for future enhancements)
+    function updateStatistics() {
+      // Statistics are now static in HTML
+      // This function is kept for future dynamic updates if needed
+    }
+
+    // Switch tabs
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+
+      // Show selected tab
+      if (tabName === 'bpmn') {
+        document.getElementById('bpmnTab').classList.add('active');
+        document.querySelectorAll('.tab')[0].classList.add('active');
+      } else if (tabName === 'sipoc') {
+        document.getElementById('sipocTab').classList.add('active');
+        document.querySelectorAll('.tab')[1].classList.add('active');
+      }
+    }
+
+    // Update automation selection
+    function updateAutomationSelection() {
+      if (currentProcessIndex === -1) return;
+      
+      const checked = document.getElementById('automationSelected').checked;
+      processesData[currentProcessIndex].automation_selected = checked;
+      
+      saveData();
+    }
+
+    // Update automation field
+    function updateAutomationField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementId = 'auto' + fieldName.split('_').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1)
+      ).join('');
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Update generic field (for pain_points and additional_comments)
+    function updateField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementMap = {
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      const elementId = elementMap[fieldName];
+      if (!elementId) return;
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Update ESSA field
+    function updateESSAField(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const elementMap = {
+        'essa_category': 'essaCategory',
+        'essa_opportunity': 'essaOpportunity',
+        'key_actions': 'keyActions',
+        'impact': 'impact',
+        'priority': 'priority'
+      };
+      
+      const elementId = elementMap[fieldName];
+      if (!elementId) return;
+      
+      const value = document.getElementById(elementId).value;
+      processesData[currentProcessIndex][fieldName] = value;
+      
+      // Mark field as edited
+      markFieldAsEdited(fieldName);
+      
+      saveData();
+      console.log(`Updated ${fieldName}: ${value}`);
+    }
+
+    // Mark field as edited
+    function markFieldAsEdited(fieldName) {
+      if (currentProcessIndex === -1) return;
+      
+      const process = processesData[currentProcessIndex];
+      if (!process.edited_fields) {
+        process.edited_fields = [];
+      }
+      
+      if (!process.edited_fields.includes(fieldName)) {
+        process.edited_fields.push(fieldName);
+      }
+    }
+
+    // Apply edited field styling
+    function applyEditedFieldStyling(process) {
+      if (!process.edited_fields || process.edited_fields.length === 0) return;
+      
+      // Map field names to element IDs
+      const fieldElementMap = {
+        'autonomy_level': 'autoAutonomyLevel',
+        'input_source': 'autoInputSource',
+        'agent_actions': 'autoAgentActions',
+        'ai_capabilities': 'autoAICapabilities',
+        'automation_output': 'autoOutput',
+        'human_touchpoint': 'autoHumanTouchpoint',
+        'handoff_to': 'autoHandoffTo',
+        'pain_points': 'modalPainPoints',
+        'additional_comments': 'modalAdditionalComments'
+      };
+      
+      // Apply styling to edited fields
+      process.edited_fields.forEach(fieldName => {
+        const elementId = fieldElementMap[fieldName];
+        if (elementId) {
+          const element = document.getElementById(elementId);
+          if (element) {
+            element.classList.add('field-edited');
+          }
+        }
+      });
+    }
+
+    // Render SIPOC table
+    function renderTable() {
+      const tbody = document.getElementById('processTableBody');
+      tbody.innerHTML = '';
+
+      processesData.forEach((process, index) => {
+        const row = document.createElement('tr');
+        row.style.cursor = 'pointer';
+        row.onclick = () => openModal(index);
+        row.onmouseover = () => row.style.backgroundColor = '#f0f0f0';
+        row.onmouseout = () => row.style.backgroundColor = '';
+        
+        const stepCell = document.createElement('td');
+        stepCell.innerHTML = `
+          <div class="process-step">
+            ${process.sub_step}
+          </div>
+        `;
+        
+        const supplierCell = document.createElement('td');
+        supplierCell.innerHTML = formatListItems(process.supplier);
+        
+        const inputCell = document.createElement('td');
+        inputCell.innerHTML = formatListItems(process.input);
+        
+        const systemsCell = document.createElement('td');
+        systemsCell.innerHTML = formatListItems(process.systems_used);
+        
+        const outputCell = document.createElement('td');
+        outputCell.innerHTML = formatListItems(process.output);
+        
+        const customerCell = document.createElement('td');
+        customerCell.innerHTML = formatListItems(process.customer);
+        
+        row.appendChild(stepCell);
+        row.appendChild(supplierCell);
+        row.appendChild(inputCell);
+        row.appendChild(systemsCell);
+        row.appendChild(outputCell);
+        row.appendChild(customerCell);
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    // Render BPMN flow
+    function renderBPMN() {
+      const canvas = document.getElementById('bpmnCanvas');
+      canvas.innerHTML = '';
+
+      // Use lanesData directly instead of parsing process_step
+      lanesData.forEach((laneData, laneIndex) => {
+        const lane = document.createElement('div');
+        lane.className = 'lane';
+
+        const laneHeader = document.createElement('div');
+        laneHeader.className = 'lane-header';
+        laneHeader.textContent = laneData.name;
+
+        const laneContent = document.createElement('div');
+        laneContent.className = 'lane-content';
+
+        // Add start event for first lane
+        if (laneIndex === 0) {
+          const startEvent = document.createElement('div');
+          startEvent.className = 'event-circle';
+          startEvent.innerHTML = '▶';
+          startEvent.title = 'Start';
+          laneContent.appendChild(startEvent);
+        }
+
+        // Add steps
+        laneData.steps.forEach((stepData, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('div');
+            arrow.className = 'bpmn-arrow';
+            arrow.innerHTML = '→';
+            laneContent.appendChild(arrow);
+          }
+
+          const step = document.createElement('div');
+          step.className = 'bpmn-step';
+          step.onclick = () => openModal(stepData.index);
+          
+          // Use sub_step for the name (which contains the merged Level_2 - Activity like "1.1 - Capture Inbound Leads")
+          const stepName = stepData.sub_step || stepData.process_step.split('_').slice(1).join(' ');
+          
+          step.innerHTML = `
+            <div class="bpmn-step-name">${stepName}</div>
+          `;
+          laneContent.appendChild(step);
+        });
+
+        // Add end event for last lane
+        if (laneIndex === lanesData.length - 1) {
+          const arrow = document.createElement('div');
+          arrow.className = 'bpmn-arrow';
+          arrow.innerHTML = '→';
+          laneContent.appendChild(arrow);
+
+          const endEvent = document.createElement('div');
+          endEvent.className = 'event-circle event-end';
+          endEvent.innerHTML = '⬤';
+          endEvent.title = 'End';
+          laneContent.appendChild(endEvent);
+        }
+
+        lane.appendChild(laneHeader);
+        lane.appendChild(laneContent);
+        canvas.appendChild(lane);
+      });
+    }
+
+    // Get lane name - simplified since we're using lanesData directly
+    function getLaneName(laneId) {
+      const lane = lanesData.find(l => l.name && l.steps && l.steps.length > 0);
+      return lane ? lane.name : `Lane ${laneId}`;
+    }
+
+    // Format list items
+    function formatListItems(text) {
+      if (!text) return '<div class="list-items">-</div>';
+      
+      const items = text.split('|').map(item => item.trim()).filter(item => item);
+      if (items.length === 0) return '<div class="list-items">-</div>';
+      
+      return '<div class="list-items">' + 
+             items.map(item => `<div>${item}</div>`).join('') + 
+             '</div>';
+    }
+
+    // Generate AI Insights based on process data
+    function generateInsights(process) {
+      const insights = {
+        observations: [],
+        risks: [],
+        automationOpportunities: []
+      };
+
+      const systems = (process.systems_used || '').toLowerCase();
+      const inputs = (process.input || '').toLowerCase();
+      const aht = parseFloat(process.aht_mins) || 0;
+      const tat = parseFloat(process.e2e_tat_mins) || 0;
+      const volume = parseFloat(process.transaction_volume) || 0;
+      const autonomy = (process.autonomy_level || '').toLowerCase();
+      const agentActions = (process.agent_actions || '').toLowerCase();
+      const inputSource = (process.input_source || '').toLowerCase();
+
+      // A. OBSERVATIONS
+      // Check for manual processes
+      if (systems.includes('email') || systems.includes('excel') || systems.includes('office tools')) {
+        insights.observations.push('Manual process detected - uses Email/Excel/Office Tools');
+      }
+
+      // Check for multiple inputs
+      const inputCount = (process.input || '').split('|').filter(i => i.trim()).length;
+      if (inputCount > 3) {
+        insights.observations.push(`Complex process with ${inputCount} different input sources`);
+      }
+
+      // Check for standardized systems
+      if (!systems || systems.includes('manual') || systems.includes('spreadsheet')) {
+        insights.observations.push('No standardized system in use - potential for inconsistency');
+      }
+
+      // Check for high volume
+      if (volume > 200) {
+        insights.observations.push(`High transaction volume (${volume}/month) - good automation candidate`);
+      }
+
+      // Check autonomy level
+      if (autonomy.includes('semi')) {
+        insights.observations.push('Semi-autonomous process - requires human intervention');
+      } else if (autonomy.includes('fully')) {
+        insights.observations.push('Fully autonomous process - minimal human touchpoint');
+      }
+
+      // B. RISKS
+      // Manual step risks
+      if (systems.includes('email') || systems.includes('excel') || agentActions.includes('manual')) {
+        insights.risks.push('Manual data entry increases risk of errors and delays');
+      }
+
+      // TAT risks
+      if (tat === 0 || !process.e2e_tat_mins) {
+        insights.risks.push('Missing TAT data - unable to measure process efficiency');
+      } else if (tat > 1440) { // More than 1 day
+        insights.risks.push(`Long turnaround time (${Math.round(tat/60)} hours) - potential bottleneck`);
+      }
+
+      // AHT risks
+      if (aht > 10) {
+        insights.risks.push(`High average handling time (${aht} mins) - efficiency concern`);
+      }
+
+      // Approval risks
+      if (agentActions.includes('approval') || agentActions.includes('review') || agentActions.includes('validate')) {
+        insights.risks.push('Approval/review steps may cause delays');
+      }
+
+      // Data quality risks
+      if (!process.aht_mins || !process.e2e_tat_mins || !process.transaction_volume) {
+        insights.risks.push('Incomplete metrics data - limits process analysis capability');
+      }
+
+      // Multiple handoffs
+      if ((process.handoff_to || '').includes('|') || agentActions.includes('handoff') || agentActions.includes('transfer')) {
+        insights.risks.push('Multiple handoffs detected - coordination overhead');
+      }
+
+      // C. AUTOMATION OPPORTUNITIES
+      // Manual intake automation
+      if (inputSource.includes('email') || inputSource.includes('form') || systems.includes('email')) {
+        insights.automationOpportunities.push('Automate intake via form/CRM integration instead of email');
+      }
+
+      // Email workflow automation
+      if (systems.includes('email') && !systems.includes('workflow')) {
+        insights.automationOpportunities.push('Replace email-based workflow with automated workflow system');
+      }
+
+      // Approval automation
+      if (agentActions.includes('approval') || agentActions.includes('review')) {
+        insights.automationOpportunities.push('Implement automated approval routing with business rules');
+      }
+
+      // Data entry automation
+      if (agentActions.includes('enter') || agentActions.includes('input') || agentActions.includes('record')) {
+        insights.automationOpportunities.push('Use RPA/API integration to eliminate manual data entry');
+      }
+
+      // Validation automation
+      if (agentActions.includes('validate') || agentActions.includes('check') || agentActions.includes('verify')) {
+        insights.automationOpportunities.push('Implement automated validation rules and data quality checks');
+      }
+
+      // High volume automation
+      if (volume > 200 && aht > 5) {
+        const potentialSavings = Math.round((volume * aht * 0.7) / 60); // 70% time savings
+        insights.automationOpportunities.push(`High ROI potential: ~${potentialSavings} hours/month savings through automation`);
+      }
+
+      // AI/ML opportunities
+      if (agentActions.includes('analyze') || agentActions.includes('assess') || agentActions.includes('score')) {
+        insights.automationOpportunities.push('Apply AI/ML for intelligent analysis and decision support');
+      }
+
+      // Default messages if no insights
+      if (insights.observations.length === 0) {
+        insights.observations.push('Process appears well-structured with standard systems');
+      }
+      if (insights.risks.length === 0) {
+        insights.risks.push('No significant risks identified based on available data');
+      }
+      if (insights.automationOpportunities.length === 0) {
+        insights.automationOpportunities.push('Limited automation opportunities - process may already be optimized');
+      }
+
+      return insights;
+    }
+
+    // Render insights in the modal
+    function renderInsights(insights) {
+      // Render Observations
+      const observationsList = document.getElementById('observationsList');
+      observationsList.innerHTML = '';
+      insights.observations.forEach(obs => {
+        const li = document.createElement('li');
+        li.textContent = obs;
+        observationsList.appendChild(li);
+      });
+
+      // Render Risks
+      const risksList = document.getElementById('risksList');
+      risksList.innerHTML = '';
+      insights.risks.forEach(risk => {
+        const li = document.createElement('li');
+        li.textContent = risk;
+        risksList.appendChild(li);
+      });
+
+      // Render Automation Opportunities
+      const automationList = document.getElementById('automationOpportunitiesList');
+      automationList.innerHTML = '';
+      insights.automationOpportunities.forEach(opp => {
+        const li = document.createElement('li');
+        li.textContent = opp;
+        automationList.appendChild(li);
+      });
+    }
+
+    // Open modal
+    function openModal(index) {
+      currentProcessIndex = index;
+      const process = processesData[index];
+      
+      document.getElementById('modalTitle').textContent = process.process_step;
+      document.getElementById('modalSubStep').textContent = process.sub_step;
+      
+      // Populate Current Process tab
+      document.getElementById('modalSubStepInput').value = process.sub_step || '';
+      document.getElementById('modalSupplierInput').value = process.supplier || '';
+      document.getElementById('modalInputInput').value = process.input || '';
+      document.getElementById('modalSystemsInput').value = process.systems_used || '';
+      document.getElementById('modalOutputInput').value = process.output || '';
+      document.getElementById('modalCustomerInput').value = process.customer || '';
+      document.getElementById('modalAHT').value = process.aht_mins || '';
+      document.getElementById('modalTAT').value = process.e2e_tat_mins || '';
+      document.getElementById('modalVolume').value = process.transaction_volume || '';
+      document.getElementById('modalPainPoints').value = process.pain_points || '';
+      document.getElementById('modalAdditionalComments').value = process.additional_comments || '';
+      
+      // Populate ESSA fields
+      document.getElementById('essaCategory').value = process.essa_category || '';
+      document.getElementById('essaOpportunity').value = process.essa_opportunity || '';
+      document.getElementById('keyActions').value = process.key_actions || '';
+      document.getElementById('impact').value = process.impact || '';
+      document.getElementById('priority').value = process.priority || '';
+      
+      // Populate Automation Opportunities tab (now editable)
+      document.getElementById('automationSelected').checked = process.automation_selected || false;
+      document.getElementById('autoAutonomyLevel').value = process.autonomy_level || '';
+      document.getElementById('autoInputSource').value = process.input_source || '';
+      document.getElementById('autoAgentActions').value = process.agent_actions || '';
+      document.getElementById('autoAICapabilities').value = process.ai_capabilities || '';
+      document.getElementById('autoOutput').value = process.automation_output || '';
+      document.getElementById('autoHumanTouchpoint').value = process.human_touchpoint || '';
+      document.getElementById('autoHandoffTo').value = process.handoff_to || '';
+      
+      // Apply edited field styling
+      applyEditedFieldStyling(process);
+      
+      // Set autonomy badge
+      const badge = document.getElementById('autonomyBadge');
+      const autonomyLevel = process.autonomy_level || '';
+      if (autonomyLevel.includes('Fully')) {
+        badge.textContent = 'Fully Autonomous';
+        badge.className = 'autonomy-badge autonomy-fully';
+      } else if (autonomyLevel.includes('Semi')) {
+        badge.textContent = 'Semi Autonomous';
+        badge.className = 'autonomy-badge autonomy-semi';
+      } else {
+        badge.textContent = autonomyLevel || 'Not specified';
+        badge.className = 'autonomy-badge';
+      }
+      
+      // Generate and render AI insights
+      const insights = generateInsights(process);
+      renderInsights(insights);
+      
+      document.getElementById('processModal').style.display = 'block';
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('processModal').style.display = 'none';
+      currentProcessIndex = -1;
+    }
+
+    // Update SIPOC field
+    function updateSIPOCField(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'sub_step') {
+        value = document.getElementById('modalSubStepInput').value;
+        // Update the modal subtitle
+        document.getElementById('modalSubStep').textContent = value;
+      } else if (field === 'supplier') {
+        value = document.getElementById('modalSupplierInput').value;
+      } else if (field === 'input') {
+        value = document.getElementById('modalInputInput').value;
+      } else if (field === 'systems_used') {
+        value = document.getElementById('modalSystemsInput').value;
+      } else if (field === 'output') {
+        value = document.getElementById('modalOutputInput').value;
+      } else if (field === 'customer') {
+        value = document.getElementById('modalCustomerInput').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+      renderTable(); // Refresh the table to show updated values
+    }
+
+    // Update metric
+    function updateMetric(field) {
+      if (currentProcessIndex === -1) return;
+      
+      let value = '';
+      if (field === 'aht_mins') {
+        value = document.getElementById('modalAHT').value;
+      } else if (field === 'e2e_tat_mins') {
+        value = document.getElementById('modalTAT').value;
+      } else if (field === 'transaction_volume') {
+        value = document.getElementById('modalVolume').value;
+      }
+      
+      processesData[currentProcessIndex][field] = value;
+      saveData();
+    }
+
+    // Update pain points
+    function updatePainPoints() {
+      if (currentProcessIndex === -1) return;
+      
+      const painPoints = document.getElementById('modalPainPoints').value;
+      processesData[currentProcessIndex].pain_points = painPoints;
+      saveData();
+    }
+
+    // Convert data to CSV format
+    function convertToCSV(data) {
+      const headers = [
+        'Process_Lane',
+        'Process_Step',
+        'Sub_Step',
+        'Supplier',
+        'Input',
+        'Systems_Used',
+        'Output_Current',
+        'Customer',
+        'AHT_mins',
+        'E2E_TAT_mins',
+        'Transaction_Volume_per_month',
+        'Autonomy_Level',
+        'Input_Source',
+        'Agent_Actions',
+        'AI_Capabilities',
+        'Human_Touchpoint',
+        'Handoff_To',
+        'Pain_Points',
+        'Additional_Comments'
+      ];
+      
+      // Create CSV header row
+      let csv = headers.join(',') + '\n';
+      
+      // Add data rows
+      data.forEach(process => {
+        const row = [
+          process.process_lane || '',
+          process.process_step || '',
+          process.sub_step || '',
+          process.supplier || '',
+          process.input || '',
+          process.systems_used || '',
+          process.output || '',
+          process.customer || '',
+          process.aht_mins || '',
+          process.e2e_tat_mins || '',
+          process.transaction_volume || '',
+          process.autonomy_level || '',
+          process.input_source || '',
+          process.agent_actions || '',
+          process.ai_capabilities || '',
+          process.human_touchpoint || '',
+          process.handoff_to || '',
+          process.pain_points || '',
+          process.additional_comments || ''
+        ].map(field => {
+          // Escape quotes and wrap in quotes if contains comma, newline, or quote
+          const fieldStr = String(field);
+          if (fieldStr.includes(',') || fieldStr.includes('\n') || fieldStr.includes('"')) {
+            return '"' + fieldStr.replace(/"/g, '""') + '"';
+          }
+          return fieldStr;
+        });
+        
+        csv += row.join(',') + '\n';
+      });
+      
+      return csv;
+    }
+
+    // Export data to CSV
+    function exportToCSV() {
+      const csvContent = convertToCSV(processesData);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      
+      // Get process name from subtitle
+      const subtitleElement = document.querySelector('.subtitle');
+      let processName = 'process_data';
+      
+      if (subtitleElement) {
+        // Extract process name from subtitle text
+        const subtitleText = subtitleElement.textContent;
+        // Remove common suffixes and clean up
+        processName = subtitleText
+          .replace(/\s*-\s*Interactive SIPOC & BPMN Process Documentation/i, '')
+          .replace(/\s*-\s*SIPOC.*$/i, '')
+          .replace(/[^a-zA-Z0-9\s]/g, '')
+          .trim()
+          .replace(/\s+/g, '_');
+      }
+      
+      // Use consistent filename (no timestamp) to overwrite previous version
+      link.download = `${processName}.csv`;
+      
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      console.log(`CSV exported successfully: ${processName}.csv`);
+    }
+
+    // Save and close
+    function saveAndClose() {
+      saveData();
+      closeModal();
+      
+      // Show success message
+      const message = document.createElement('div');
+      message.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, var(--mediacorp-red) 0%, var(--mediacorp-orange) 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 10000;
+        font-weight: 600;
+      `;
+      message.textContent = '✅ Data saved successfully!';
+      document.body.appendChild(message);
+      
+      setTimeout(() => {
+        message.style.transition = 'opacity 0.5s';
+        message.style.opacity = '0';
+        setTimeout(() => message.remove(), 500);
+      }, 3000);
+    }
+
+    // Export data to JSON
+    function exportData() {
+      const dataStr = JSON.stringify(processesData, null, 2);
+      const dataBlob = new Blob([dataStr], {type: 'application/json'});
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mediacorp_sipoc_workflow_data.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Download data as CSV
+    function downloadCSV() {
+      // Define CSV headers based on the data structure
+      const headers = [
+        'Process Step',
+        'Sub Step',
+        'Supplier',
+        'Input',
+        'Systems Used',
+        'Output',
+        'Customer',
+        'AHT (mins)',
+        'E2E TAT (mins)',
+        'Transaction Volume',
+        'Pain Points',
+        'Additional Comments',
+        'Autonomy Level',
+        'Input Source',
+        'Agent Actions',
+        'AI Capabilities',
+        'Automation Output',
+        'Human Touchpoint',
+        'Handoff To',
+        'Automation Selected'
+      ];
+
+      // Convert data to CSV rows
+      const csvRows = [headers.join(',')];
+      
+      processesData.forEach(process => {
+        const row = [
+          escapeCsvValue(process.process_step || ''),
+          escapeCsvValue(process.sub_step || ''),
+          escapeCsvValue(process.supplier || ''),
+          escapeCsvValue(process.input || ''),
+          escapeCsvValue(process.systems_used || ''),
+          escapeCsvValue(process.output || ''),
+          escapeCsvValue(process.customer || ''),
+          escapeCsvValue(process.aht_mins || ''),
+          escapeCsvValue(process.e2e_tat_mins || ''),
+          escapeCsvValue(process.transaction_volume || ''),
+          escapeCsvValue(process.pain_points || ''),
+          escapeCsvValue(process.additional_comments || ''),
+          escapeCsvValue(process.autonomy_level || ''),
+          escapeCsvValue(process.input_source || ''),
+          escapeCsvValue(process.agent_actions || ''),
+          escapeCsvValue(process.ai_capabilities || ''),
+          escapeCsvValue(process.automation_output || ''),
+          escapeCsvValue(process.human_touchpoint || ''),
+          escapeCsvValue(process.handoff_to || ''),
+          escapeCsvValue(process.automation_selected ? 'Yes' : 'No')
+        ];
+        csvRows.push(row.join(','));
+      });
+
+      // Create CSV content
+      const csvContent = csvRows.join('\n');
+      
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'mediacorp_sipoc_workflow_data.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Helper function to escape CSV values
+    function escapeCsvValue(value) {
+      if (value === null || value === undefined) {
+        return '';
+      }
+      const stringValue = String(value);
+      // If value contains comma, newline, or double quote, wrap in quotes and escape quotes
+      if (stringValue.includes(',') || stringValue.includes('\n') || stringValue.includes('"')) {
+        return '"' + stringValue.replace(/"/g, '""') + '"';
+      }
+      return stringValue;
+    }
+
+    // Reset all data
+    function resetAllData() {
+      if (confirm('Are you sure you want to reset all data to original values? This will clear all edits and pain points.')) {
+        localStorage.removeItem('mediacorp_sipoc_processes');
+        location.reload();
+      }
+    }
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+      const modal = document.getElementById('processModal');
+      if (event.target == modal) {
+        closeModal();
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Initialize
+    loadSavedData();
+    renderTable();
+    renderBPMN();
+    updateStatistics();
+  </script>
+</body>
+</html>
